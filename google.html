@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google Search Ads · Ad Preview Studio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.hl-item{display:flex;align-items:flex-start;gap:7px;margin-bottom:7px}
+.hl-num{width:20px;height:20px;border-radius:50%;background:var(--s4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--font-m);color:var(--text3);flex-shrink:0;margin-top:8px}
+.hl-fields{flex:1}
+.hl-input-row{display:flex;gap:5px;align-items:center}
+.hl-input-row input{flex:1}
+.pin-select{background:var(--s3);border:1px solid var(--border);border-radius:var(--r-xs);padding:6px 5px;font-size:10px;font-family:var(--font-m);color:var(--text2);cursor:pointer;outline:none;flex-shrink:0;width:56px}
+.pin-select.pinned{border-color:var(--accent);color:var(--accent2);background:rgba(99,102,241,0.1)}
+.pin-select option{background:var(--s2)}
+.desc-item{margin-bottom:8px}
+.g-preview-area{background:#fff;padding:14px 16px;font-family:Arial,Helvetica,sans-serif;min-height:200px}
+.g-logo-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.g-logo-lg{font-size:24px;font-weight:700}
+.gbl{color:#4285f4}.grd{color:#ea4335}.gyl{color:#fbbc04}.ggn{color:#34a853}
+.g-sbar{display:flex;align-items:center;border:1px solid #dfe1e5;border-radius:24px;padding:7px 14px;gap:8px;max-width:540px;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.g-sbar-q{flex:1;font-size:14px;color:#202124}
+.g-tabs-row{display:flex;margin-top:8px;border-bottom:1px solid #ebebeb}
+.g-tab{padding:8px 12px;font-size:13px;color:#70757a;cursor:pointer;border-bottom:2px solid transparent}
+.g-tab.on{color:#1a73e8;border-bottom-color:#1a73e8}
+.g-results{padding:10px 0}
+.g-stat{font-size:12px;color:#70757a;margin-bottom:12px}
+.g-ad-card{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #ebebeb}
+.g-ad-url-row{display:flex;align-items:center;gap:4px;font-size:13px;color:#202124;margin-bottom:3px;flex-wrap:wrap}
+.g-badge{display:inline-block;background:#fff;border:1px solid #006621;color:#006621;font-size:10px;padding:1px 4px;border-radius:2px;font-weight:700;letter-spacing:.04em;vertical-align:middle;margin-right:3px}
+.g-fav{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;flex-shrink:0}
+.g-ad-title{font-size:19px;color:#1a0dab;margin-bottom:4px;cursor:pointer;line-height:1.3;font-weight:400}
+.g-ad-title:hover{text-decoration:underline}
+.g-ad-desc{font-size:13px;color:#4d5156;line-height:1.6}
+.g-sitelinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.g-sl-block{border:1px solid #ebebeb;border-radius:5px;padding:7px 11px;flex:1;min-width:110px;cursor:pointer}
+.g-sl-title{font-size:13px;color:#1a0dab;display:block;margin-bottom:1px}
+.g-sl-title:hover{text-decoration:underline}
+.g-sl-desc{font-size:12px;color:#4d5156}
+.g-organic{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #ebebeb}
+.g-org-url{font-size:12px;color:#202124;display:flex;align-items:center;gap:3px;margin-bottom:2px}
+.g-org-title{font-size:19px;color:#1a0dab;margin-bottom:3px;cursor:pointer;font-weight:400}
+.g-org-desc{font-size:13px;color:#4d5156;line-height:1.6}
+.char-warn{border-color:var(--amber)!important}
+.char-over{border-color:var(--red)!important}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo"><div class="nav-logo-gem">✦</div>Ad Preview Studio</a>
+  <div class="nav-pages">
+    <a href="carousel.html" class="nav-page"><span class="nav-dot dot-meta"></span>Carousel</a>
+    <a href="video.html" class="nav-page"><span class="nav-dot dot-meta"></span>Video</a>
+    <a href="google.html" class="nav-page active"><span class="nav-dot dot-google"></span>Google Search</a>
+    <a href="youtube.html" class="nav-page"><span class="nav-dot dot-yt"></span>YouTube</a>
+    <a href="display.html" class="nav-page"><span class="nav-dot dot-display"></span>Display</a>
+  </div>
+  <div class="nav-right"><span class="nav-tag">GOOGLE SEARCH</span></div>
+</nav>
+
+<div class="page-layout">
+<!-- ══ LEFT ══ -->
+<div class="left-col">
+  <div class="lp-section">
+    <div class="lp-label">Business</div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Business Name</span></div><input id="bizName" value="NovaTech" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Display URL</span></div><input id="dispUrl" value="novatech.store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Path 1</span></div><input id="path1" value="earbuds" oninput="render()" placeholder="path1 (15 chars max)" maxlength="15"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Path 2</span></div><input id="path2" value="pro-x1" oninput="render()" placeholder="path2 (15 chars max)" maxlength="15"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Search Term (preview)</span></div><input id="searchQuery" value="buy wireless earbuds" oninput="render()"></div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">15 Headlines <span style="font-size:9px;color:var(--text3);font-family:var(--font-m);font-weight:400;margin-left:4px">≤30 chars · pin to position</span></div>
+    <div id="hlContainer"></div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">4 Descriptions <span style="font-size:9px;color:var(--text3);font-family:var(--font-m);font-weight:400;margin-left:4px">≤90 chars each</span></div>
+    <div id="descContainer"></div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">Sitelinks (optional)</div>
+    <div id="slContainer"></div>
+  </div>
+
+  <div class="lp-section">
+    <button class="btn-primary" onclick="render()">↻ Update Preview</button>
+  </div>
+</div>
+
+<!-- ══ RIGHT ══ -->
+<div class="right-col">
+  <div class="preview-toolbar">
+    <div class="pt-title">Google Search Ad Preview</div>
+    <span class="pt-badge bg">GOOGLE</span>
+    <div class="device-group">
+      <button class="dev-btn active" onclick="setDev('mobile',this)">📱</button>
+      <button class="dev-btn" onclick="setDev('desktop',this)">🖥</button>
+      <button class="dev-btn" onclick="setDev('all',this)">⊞</button>
+    </div>
+    <button class="btn-refresh" onclick="cycleVar()">⟳ Next Variation</button>
+    <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">Variation 1</span></div>
+  </div>
+  <div class="preview-stage" id="stage"></div>
+</div>
+</div>
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
+
+<script>
+const HL_DEFAULTS=['NovaTech Earbuds Pro X1','Free Shipping Today','Only $89.99','ANC + 40hr Battery','Crystal Clear Sound','Award-Winning Design','Shop NovaTech Store','Top-Rated Earbuds 2025','Limited Time Offer','30-Day Free Returns','Student Discount 15%','Buy 2 Save $20','Wireless & Waterproof','Same-Day Shipping','Official NovaTech Store'];
+const DESC_DEFAULTS=['Get the NovaTech Earbuds Pro X1 with active noise cancellation, 40hr battery & crystal clear sound. Ships same day.','Award-winning wireless earbuds with premium ANC technology. Waterproof, comfortable, and built to last. Free shipping included.','Upgrade your audio experience with NovaTech Pro X1. Trusted by over 500,000 customers worldwide. 30-day returns.','Exclusive deals on NovaTech earbuds. Student discounts available. Shop now and get free express shipping on orders over $50.'];
+const SL_DEFAULTS=[{title:'Earbuds Pro X1',desc:'Flagship ANC model'},{title:'Compare Models',desc:'X1 vs Lite vs Sport'},{title:'Free Returns',desc:'30-day guarantee'},{title:'Student Discount',desc:'15% off with .edu'}];
+const hlData=HL_DEFAULTS.map((t,i)=>({text:t,pin:''}));
+const descData=DESC_DEFAULTS.map(t=>({text:t,pin:''}));
+const slData=SL_DEFAULTS.map(s=>({...s}));
+let device='mobile', varIdx=0;
+
+function buildHlContainer(){
+  const c=document.getElementById('hlContainer');
+  c.innerHTML=hlData.map((h,i)=>`
+    <div class="hl-item">
+      <div class="hl-num">${i+1}</div>
+      <div class="hl-fields">
+        <div class="hl-input-row">
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">Headline ${i+1}</span><span style="font-size:9px;font-family:var(--font-m);color:var(--text4)" id="hc${i}">0/30</span></div>
+            <input id="hl${i}" value="${esc(h.text)}" oninput="cntG(this,'hc${i}',30,'hl${i}');hlData[${i}].text=this.value;render()" placeholder="Headline ${i+1}…" style="width:100%">
+          </div>
+          <select class="pin-select${h.pin?' pinned':''}" id="hp${i}" onchange="hlData[${i}].pin=this.value;this.className='pin-select'+(this.value?' pinned':'');render()" title="Pin to position">
+            <option value="">Pin?</option>
+            <option value="1"${h.pin==='1'?' selected':''}>Pos 1</option>
+            <option value="2"${h.pin==='2'?' selected':''}>Pos 2</option>
+            <option value="3"${h.pin==='3'?' selected':''}>Pos 3</option>
+          </select>
+        </div>
+      </div>
+    </div>`).join('');
+  hlData.forEach((_,i)=>{const el=document.getElementById('hl'+i);if(el)cntG(el,'hc'+i,30,'hl'+i);});
+}
+
+function buildDescContainer(){
+  const c=document.getElementById('descContainer');
+  c.innerHTML=descData.map((d,i)=>`
+    <div class="desc-item">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">Description ${i+1}</span><span style="font-size:9px;font-family:var(--font-m);color:var(--text4)" id="dc${i}">0/90</span></div>
+      <div style="display:flex;gap:5px;align-items:flex-start">
+        <textarea id="dsc${i}" oninput="cntG(this,'dc${i}',90,'dsc${i}');descData[${i}].text=this.value;render()" placeholder="Description ${i+1}…" style="flex:1;min-height:52px">${esc(d.text)}</textarea>
+        <select class="pin-select${d.pin?' pinned':''}" id="dp${i}" onchange="descData[${i}].pin=this.value;this.className='pin-select'+(this.value?' pinned':'');render()" title="Pin position" style="margin-top:2px">
+          <option value="">Pin?</option>
+          <option value="1"${d.pin==='1'?' selected':''}>Pos 1</option>
+          <option value="2"${d.pin==='2'?' selected':''}>Pos 2</option>
+        </select>
+      </div>
+    </div>`).join('');
+  descData.forEach((_,i)=>{const el=document.getElementById('dsc'+i);if(el)cntG(el,'dc'+i,90,'dsc'+i);});
+}
+
+function buildSlContainer(){
+  const c=document.getElementById('slContainer');
+  c.innerHTML=slData.map((s,i)=>`
+    <div style="background:var(--s3);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:7px">
+      <div style="display:flex;gap:6px">
+        <div style="flex:1"><div style="font-size:9px;color:var(--text3);font-family:var(--font-m);margin-bottom:3px">Sitelink ${i+1} Title</div><input id="sl${i}t" value="${esc(s.title)}" oninput="slData[${i}].title=this.value;render()" placeholder="Sitelink title…" style="width:100%"></div>
+        <div style="flex:1"><div style="font-size:9px;color:var(--text3);font-family:var(--font-m);margin-bottom:3px">Description</div><input id="sl${i}d" value="${esc(s.desc)}" oninput="slData[${i}].desc=this.value;render()" placeholder="Short desc…" style="width:100%"></div>
+      </div>
+    </div>`).join('');
+}
+
+function getActiveHls(){return hlData.filter(h=>h.text.trim());}
+function getActiveDescs(){return descData.filter(d=>d.text.trim());}
+
+function applyPins(items, count){
+  // Build output array respecting pin positions
+  const result=new Array(count).fill(null);
+  const pinned=items.filter(h=>h.pin);
+  const unpinned=items.filter(h=>h.text.trim()&&!h.pin);
+  // Place pinned first
+  pinned.forEach(h=>{
+    const pos=parseInt(h.pin)-1;
+    if(pos>=0&&pos<count&&!result[pos]) result[pos]=h.text;
+  });
+  // Fill remaining with unpinned (cycle with varIdx)
+  let uIdx=varIdx;
+  for(let i=0;i<count;i++){
+    if(!result[i]&&unpinned.length){result[i]=unpinned[uIdx%unpinned.length].text;uIdx++;}
+  }
+  return result.filter(Boolean);
+}
+
+function applyDescPins(){
+  const result=new Array(2).fill(null);
+  descData.forEach(d=>{if(d.pin){const pos=parseInt(d.pin)-1;if(pos>=0&&pos<2&&!result[pos])result[pos]=d.text;}});
+  const unpinned=descData.filter(d=>d.text.trim()&&!d.pin);
+  let uIdx=varIdx;
+  for(let i=0;i<2;i++){if(!result[i]&&unpinned.length){result[i]=unpinned[uIdx%unpinned.length].text;uIdx++;}}
+  return result.filter(Boolean);
+}
+
+function cycleVar(){
+  varIdx=(varIdx+1)%Math.max(1,getActiveHls().length);
+  render();toast('Variation '+(varIdx+1)+' of '+getActiveHls().length);
+}
+function setDev(d,btn){device=d;document.querySelectorAll('.dev-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+
+function buildGoogleAd(isDesktop){
+  const biz=document.getElementById('bizName').value||'NovaTech';
+  const dispUrl=document.getElementById('dispUrl').value||'brand.com';
+  const p1=document.getElementById('path1').value;
+  const p2=document.getElementById('path2').value;
+  const query=document.getElementById('searchQuery').value||'buy earbuds';
+  const pathStr=p1?(p2?`/${p1}/${p2}`:`/${p1}`):'';
+  const headlines=applyPins(hlData,3);
+  const descs=applyDescPins();
+  const titleStr=headlines.slice(0,3).join(' | ');
+  const descStr=descs.slice(0,2).join(' ');
+  const sls=slData.filter(s=>s.title.trim());
+
+  const adHtml=`<div class="g-ad-card">
+    <div class="g-ad-url-row">
+      <div class="g-fav" style="background:#1a73e8;color:#fff;font-size:7px;font-weight:700">${biz.charAt(0).toUpperCase()}</div>
+      <span><span class="g-badge">Ad</span> ${esc(dispUrl)}${esc(pathStr)}</span>
+    </div>
+    <div class="g-ad-title">${esc(titleStr||'Your Headline 1 | Headline 2 | Headline 3')}</div>
+    <div class="g-ad-desc">${esc(descStr||'Your ad description will appear here. Make sure each description is compelling and under 90 characters.')}</div>
+    ${sls.length?`<div class="g-sitelinks">${sls.slice(0,4).map(s=>`<div class="g-sl-block"><span class="g-sl-title">${esc(s.title)}</span><span class="g-sl-desc">${esc(s.desc)}</span></div>`).join('')}</div>`:''}</div>`;
+
+  const resultPage=`<div class="g-preview-area">
+    <div class="g-logo-row">
+      <div class="g-logo-lg"><span class="gbl">G</span><span class="grd">o</span><span class="gyl">o</span><span class="gbl">g</span><span class="ggn">l</span><span class="grd">e</span></div>
+      <div class="g-sbar" style="${isDesktop?'flex:1;max-width:540px':'width:100%'}"><span style="color:#9aa0a6;font-size:14px">🔍</span><span class="g-sbar-q">${esc(query)}</span><span style="color:#9aa0a6;font-size:14px">× 🎙</span></div>
+    </div>
+    <div class="g-tabs-row">
+      <div class="g-tab on">🔍 All</div><div class="g-tab">🛍 Shopping</div><div class="g-tab">🖼 Images</div>${isDesktop?'<div class="g-tab">🎥 Videos</div><div class="g-tab">🗺 Maps</div>':''}
+    </div>
+    <div class="g-results">
+      <div class="g-stat">About 2,340,000,000 results (0.42 seconds)</div>
+      ${adHtml}
+      <div class="g-organic">
+        <div class="g-org-url"><div class="g-fav" style="background:#fbbc04;font-size:7px">W</div><span>wirecutter.com › reviews › best-${esc(query.replace(/\s/g,'-'))}</span></div>
+        <div class="g-org-title">The Best ${esc(query.replace(/buy /gi,'').replace(/\b\w/g,c=>c.toUpperCase()))} for 2025</div>
+        <div class="g-org-desc">After testing over 60 models, our experts recommend these top picks for 2025 — every budget, every use case covered.</div>
+      </div>
+      <div class="g-organic" style="border-bottom:none">
+        <div class="g-org-url"><div class="g-fav" style="background:#34a853;font-size:7px">R</div><span>reddit.com › r/BuyItForLife</span></div>
+        <div class="g-org-title">Best ${esc(query.replace(/buy /gi,''))} Reddit recommends 2025</div>
+        <div class="g-org-desc">Community thread: 1.2K upvotes · "I've owned mine for 2 years and they're still going strong..." — r/BuyItForLife</div>
+      </div>
+    </div>
+  </div>`;
+  return resultPage;
+}
+
+function render(){
+  // read state
+  hlData.forEach((_,i)=>{const el=document.getElementById('hl'+i);if(el)hlData[i].text=el.value;});
+  descData.forEach((_,i)=>{const el=document.getElementById('dsc'+i);if(el)descData[i].text=el.value;});
+  slData.forEach((_,i)=>{const t=document.getElementById('sl'+i+'t');const d=document.getElementById('sl'+i+'d');if(t)slData[i].title=t.value;if(d)slData[i].desc=d.value;});
+  document.getElementById('varTxt').textContent='Variation '+(varIdx+1);
+  let frames='';
+  if(device==='mobile'||device==='all') frames+=wrapPhone(buildGoogleAd(false));
+  if(device==='desktop'||device==='all') frames+=wrapDesktop(buildGoogleAd(true),'google.com/search?q='+encodeURIComponent(document.getElementById('searchQuery').value||'earbuds'));
+  document.getElementById('stage').innerHTML=frames;
+}
+
+function wrapPhone(html){return `<div class="device-wrap"><div class="device-label">📱 Mobile · 375×812</div><div class="phone-frame"><div class="phone-top-bar"><div class="phone-pill-notch"><div class="phone-cam"></div><div class="phone-speaker"></div></div></div><div class="phone-screen">${html}</div></div></div>`;}
+function wrapDesktop(html,url){return `<div class="device-wrap"><div class="device-label">🖥 Desktop · 1280×800</div><div class="desktop-frame"><div class="desktop-chrome"><div class="dc-dot dc-r"></div><div class="dc-dot dc-y"></div><div class="dc-dot dc-g"></div><div class="dc-url"><div class="dc-url-txt">🔒 ${url||'google.com/search'}</div></div></div><div class="desktop-screen">${html}</div></div></div>`;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cntG(el,id,max,inputId){const l=el.value.length;const c=document.getElementById(id);if(c){c.textContent=l+'/'+max;c.className='field-cnt'+(l>max?' over':l>max*0.85?' warn':'');}const inp=document.getElementById(inputId);if(inp){inp.className=l>max?'char-over':l>max*0.9?'char-warn':'';}}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+buildHlContainer(); buildDescContainer(); buildSlContainer(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carousel Ads · Ad Preview Studio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.card-count-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.card-count-row label{font-size:11px;color:var(--text2)}
+.card-count-row input[type=range]{flex:1;accent-color:var(--accent)}
+.card-count-val{font-family:var(--font-m);font-size:12px;color:var(--accent2);width:24px;text-align:right}
+.card-mini-img{width:100%;height:50px;object-fit:cover;border-radius:4px;margin-bottom:6px;display:block;background:#1a1a2a}
+.card-mini-img.hide{display:none}
+.platform-tabs{display:flex;gap:4px;margin-bottom:14px}
+.ptab{flex:1;padding:7px;border:1px solid var(--border);border-radius:var(--r-sm);background:transparent;color:var(--text3);font-family:var(--font-m);font-size:10px;cursor:pointer;transition:all 0.15s;text-align:center;letter-spacing:0.04em}
+.ptab.active{border-color:var(--accent);background:rgba(99,102,241,0.1);color:var(--accent2)}
+.section-divider{height:1px;background:var(--border);margin:6px 0 14px}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo"><div class="nav-logo-gem">✦</div>Ad Preview Studio</a>
+  <div class="nav-pages">
+    <a href="carousel.html" class="nav-page active"><span class="nav-dot dot-meta"></span>Carousel</a>
+    <a href="video.html" class="nav-page"><span class="nav-dot dot-meta"></span>Video</a>
+    <a href="google.html" class="nav-page"><span class="nav-dot dot-google"></span>Google Search</a>
+    <a href="youtube.html" class="nav-page"><span class="nav-dot dot-yt"></span>YouTube</a>
+    <a href="display.html" class="nav-page"><span class="nav-dot dot-display"></span>Display</a>
+  </div>
+  <div class="nav-right"><span class="nav-tag">CAROUSEL</span></div>
+</nav>
+
+<div class="page-layout">
+<!-- ══ LEFT ══ -->
+<div class="left-col">
+  <div class="lp-section">
+    <div class="lp-label">Brand</div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Page Name</span></div><input id="brandName" value="NovaTech Store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Website URL</span></div><input id="brandUrl" value="novatech.store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">CTA Button</span></div>
+      <select id="ctaText" onchange="render()">
+        <option>Shop Now</option><option>Learn More</option><option>Sign Up</option><option>Get Offer</option><option>Book Now</option><option>Download</option><option>Contact Us</option><option>Install Now</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">Primary Text Variations</div>
+    <div id="primaryTexts">
+      <div class="field"><div class="field-row"><span class="field-lbl">Text 1</span><span class="field-cnt" id="pc0">0/125</span></div><textarea id="pt0" oninput="cnt(this,'pc0',125);render()" placeholder="Primary text…">Discover our latest collection — crafted for the modern you. ✨</textarea></div>
+      <div class="field"><div class="field-row"><span class="field-lbl">Text 2</span><span class="field-cnt" id="pc1">0/125</span></div><textarea id="pt1" oninput="cnt(this,'pc1',125);render()" placeholder="Primary text…">Shop the future of tech. Sleek designs, unbeatable prices. 🚀</textarea></div>
+      <div class="field"><div class="field-row"><span class="field-lbl">Text 3</span><span class="field-cnt" id="pc2">0/125</span></div><textarea id="pt2" oninput="cnt(this,'pc2',125);render()" placeholder="Primary text…">Premium quality meets everyday affordability. Explore now →</textarea></div>
+      <div class="field"><div class="field-row"><span class="field-lbl">Text 4</span><span class="field-cnt" id="pc3">0/125</span></div><textarea id="pt3" oninput="cnt(this,'pc3',125);render()" placeholder="Primary text…"></textarea></div>
+      <div class="field"><div class="field-row"><span class="field-lbl">Text 5</span><span class="field-cnt" id="pc4">0/125</span></div><textarea id="pt4" oninput="cnt(this,'pc4',125);render()" placeholder="Primary text…"></textarea></div>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">Cards</div>
+    <div class="card-count-row">
+      <label>Count</label>
+      <input type="range" min="2" max="15" value="3" id="cardCount" oninput="syncCardCount()">
+      <span class="card-count-val" id="cardCountVal">3</span>
+    </div>
+    <div class="card-list" id="cardList"></div>
+  </div>
+
+  <div class="lp-section">
+    <button class="btn-primary" onclick="render()">↻ Update Preview</button>
+  </div>
+</div>
+
+<!-- ══ RIGHT ══ -->
+<div class="right-col">
+  <div class="preview-toolbar">
+    <div class="pt-title">Carousel Ad Preview</div>
+    <span class="pt-badge bm">META</span>
+    <div class="platform-tabs" style="margin-bottom:0;width:auto">
+      <button class="ptab active" onclick="setPlatform('fb',this)">Facebook</button>
+      <button class="ptab" onclick="setPlatform('ig',this)">Instagram</button>
+    </div>
+    <div class="device-group">
+      <button class="dev-btn active" onclick="setDev('mobile',this)">📱</button>
+      <button class="dev-btn" onclick="setDev('tablet',this)">⬛</button>
+      <button class="dev-btn" onclick="setDev('desktop',this)">🖥</button>
+      <button class="dev-btn" onclick="setDev('all',this)">⊞</button>
+    </div>
+    <button class="btn-refresh" onclick="cycleVariation()">⟳ Cycle Variation</button>
+    <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">Text 1 · Card 1</span></div>
+  </div>
+  <div class="preview-stage" id="stage"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
+
+<script>
+const MAX_CARDS=15;
+let cardCount=3, platform='fb', device='mobile', varIdx=0;
+const cardData=[];
+for(let i=0;i<MAX_CARDS;i++) cardData.push({img:null,headline:'',desc:'',price:''});
+let primaryTexts=['Discover our latest collection — crafted for the modern you. ✨','Shop the future of tech. Sleek designs, unbeatable prices. 🚀','Premium quality meets everyday affordability. Explore now →','',''];
+
+// ── CARD LIST UI ──
+function buildCardList(){
+  const list=document.getElementById('cardList');
+  list.innerHTML='';
+  for(let i=0;i<cardCount;i++){
+    const d=cardData[i];
+    const el=document.createElement('div');
+    el.className='card-item'+(i===0?' open':'');
+    el.id='ci'+i;
+    el.innerHTML=`
+    <div class="card-item-head" onclick="toggleCard(${i})">
+      <div class="card-item-num">${i+1}</div>
+      <div class="card-item-title">Card ${i+1}${d.headline?' — '+d.headline.slice(0,18):''}</div>
+      <span class="card-item-chevron">›</span>
+    </div>
+    <div class="card-item-body">
+      ${d.img?`<img class="card-mini-img show" id="cthumb${i}" src="${d.img}">`:`<img class="card-mini-img hide" id="cthumb${i}">`}
+      <div class="upload-zone${d.img?' has-asset':''}" id="cuz${i}">
+        <input type="file" accept="image/*" onchange="cardImgUpload(${i},this)">
+        <div class="uz-icon">🖼</div>
+        <div class="uz-lbl">${d.img?'Replace image':'Upload card image'}</div>
+        <div class="uz-sub">JPG · PNG · WEBP</div>
+      </div>
+      <div class="field" style="margin-top:8px"><div class="field-row"><span class="field-lbl">Headline</span><span class="field-cnt" id="ch${i}">0/40</span></div><input id="chl${i}" value="${esc(d.headline)}" oninput="cnt(this,'ch${i}',40);cardData[${i}].headline=this.value;render()" placeholder="Card headline…"></div>
+      <div class="field"><div class="field-row"><span class="field-lbl">Description</span><span class="field-cnt" id="cd${i}">0/20</span></div><input id="cdc${i}" value="${esc(d.desc)}" oninput="cnt(this,'cd${i}',20);cardData[${i}].desc=this.value;render()" placeholder="Short description…"></div>
+      <div class="field"><div class="field-row"><span class="field-lbl">Price / Label</span></div><input id="cpr${i}" value="${esc(d.price)}" oninput="cardData[${i}].price=this.value;render()" placeholder="e.g. $89.99"></div>
+    </div>`;
+    list.appendChild(el);
+    // init char counts
+    setTimeout(()=>{
+      const hl=document.getElementById('chl'+i); if(hl) cnt(hl,'ch'+i,40);
+      const dc=document.getElementById('cdc'+i); if(dc) cnt(dc,'cd'+i,20);
+    },0);
+  }
+}
+
+function toggleCard(i){
+  const el=document.getElementById('ci'+i);
+  el.classList.toggle('open');
+}
+function cardImgUpload(i,input){
+  if(!input.files||!input.files[0]) return;
+  const url=URL.createObjectURL(input.files[0]);
+  cardData[i].img=url;
+  // rebuild that card item
+  const th=document.getElementById('cthumb'+i);
+  if(th){th.src=url;th.className='card-mini-img show';}
+  const uz=document.getElementById('cuz'+i);
+  if(uz){uz.classList.add('has-asset');uz.querySelector('.uz-lbl').textContent='Replace image';}
+  render(); toast('Card '+(i+1)+' image uploaded');
+}
+
+function syncCardCount(){
+  cardCount=parseInt(document.getElementById('cardCount').value);
+  document.getElementById('cardCountVal').textContent=cardCount;
+  buildCardList(); render();
+}
+
+// ── VARIATION ──
+function getActiveTexts(){return primaryTexts.filter(t=>t.trim());}
+function cycleVariation(){varIdx=(varIdx+1)%Math.max(1,getActiveTexts().length);render();toast('Variation '+(varIdx+1)+' of '+getActiveTexts().length);}
+
+// ── DEVICE / PLATFORM ──
+function setDev(d,btn){device=d;document.querySelectorAll('.dev-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function setPlatform(p,btn){platform=p;document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+
+// ── READ INPUTS ──
+function readState(){
+  for(let i=0;i<5;i++){const el=document.getElementById('pt'+i);if(el)primaryTexts[i]=el.value;}
+}
+
+// ── BUILD PREVIEW HTML ──
+function buildFbCarousel(isDesktop){
+  const texts=getActiveTexts();
+  const primText=texts[varIdx%Math.max(1,texts.length)]||'Add primary text above.';
+  const brandName=document.getElementById('brandName').value||'Brand';
+  const brandUrl=document.getElementById('brandUrl').value||'brand.com';
+  const cta=document.getElementById('ctaText').value;
+
+  const cardsHTML=Array.from({length:cardCount},(_,i)=>{
+    const d=cardData[i];
+    const imgH=d.img?`<img src="${d.img}" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div class="ph-img"><div class="ph-icon">🖼</div><div class="ph-txt">CARD ${i+1}</div></div>`;
+    return `<div class="car-card">
+      <div class="car-img">${imgH}</div>
+      <div class="car-card-footer">
+        <div class="car-card-meta">
+          <div class="car-card-title">${esc(d.headline||'Card '+(i+1)+' Headline')}</div>
+          <div class="car-card-desc">${esc(d.price||brandUrl)}</div>
+        </div>
+        <button class="fb-cta-btn" style="background:#1877f2;color:#fff">${esc(cta)}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const feed=`<div class="fb-bar"><div class="fb-logo-txt">f</div><div class="fb-icons-row"><div class="fb-icon-circ">🔍</div><div class="fb-icon-circ">💬</div><div class="fb-icon-circ">🔔</div></div></div>
+  <div class="fb-post-wrap">
+    <div class="fb-post-head">
+      <div class="fb-av" style="background:#1877f2">${brandName.charAt(0).toUpperCase()}</div>
+      <div><div class="fb-page-nm">${esc(brandName)}</div><div class="fb-spons"><span class="fb-spons-dot"></span> Sponsored · 🌐</div></div>
+      <div class="fb-more">⋯</div>
+    </div>
+    <div class="fb-cap">${esc(primText)}</div>
+    <div class="car-wrap" id="cw">
+      <div class="car-track" id="ct">${cardsHTML}</div>
+      <button class="car-nav l" onclick="mc(-1)">‹</button>
+      <button class="car-nav r" onclick="mc(1)">›</button>
+    </div>
+    <div class="car-dots" id="cdots">${Array.from({length:cardCount},(_,i)=>`<div class="c-dot${i===0?' on':''}" onclick="gs(${i})"></div>`).join('')}</div>
+    <div class="fb-react-row"><div class="fb-react">👍 Like</div><div class="fb-react">💬 Comment</div><div class="fb-react">↗ Share</div></div>
+  </div>`;
+
+  if(isDesktop){
+    return `<div style="display:flex;background:#f0f2f5;min-height:280px">
+      <div style="width:160px;background:#fff;border-right:1px solid #ddd;padding:10px;flex-shrink:0">
+        <div style="font-size:12px;font-weight:700;color:#050505;margin-bottom:10px">${esc(brandName)}</div>
+        <div style="font-size:11px;color:#65676b;display:flex;flex-direction:column;gap:7px"><div>🏠 Home</div><div>👤 Profile</div><div>👥 Groups</div><div>🛍 Marketplace</div></div>
+      </div>
+      <div style="flex:1;padding:10px">
+        <div style="max-width:460px;margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid #ddd;background:#fff">${feed}</div>
+      </div>
+    </div>`;
+  }
+  return feed;
+}
+
+function buildIgCarousel(){
+  const texts=getActiveTexts();
+  const primText=texts[varIdx%Math.max(1,texts.length)]||'Add primary text above.';
+  const brandName=document.getElementById('brandName').value||'Brand';
+  const cta=document.getElementById('ctaText').value;
+  const igHandle=brandName.toLowerCase().replace(/\s+/g,'_');
+
+  const cardsHTML=Array.from({length:cardCount},(_,i)=>{
+    const d=cardData[i];
+    const imgH=d.img?`<img src="${d.img}" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div class="ph-img"><div class="ph-icon">🖼</div><div class="ph-txt">CARD ${i+1}</div></div>`;
+    return `<div class="car-card"><div class="car-img">${imgH}</div></div>`;
+  }).join('');
+
+  return `<div style="background:#fff;font-family:-apple-system,'Segoe UI',sans-serif">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #efefef">
+      <div style="font-size:15px;font-weight:800;font-style:italic;color:#262626;font-family:Georgia,serif">Instagram</div>
+      <div style="display:flex;gap:12px;font-size:17px;color:#262626"><span>♡</span><span>✉</span></div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;gap:7px;padding:7px 10px">
+        <div style="width:30px;height:30px;border-radius:50%;background:#e94560;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${brandName.charAt(0).toUpperCase()}</div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#262626">${esc(igHandle)}</div>
+          <div style="font-size:10px;color:#8e8e8e">Sponsored</div>
+        </div>
+        <div style="margin-left:auto;font-size:17px;color:#262626;cursor:pointer">⋯</div>
+      </div>
+      <div class="car-wrap" id="cw" style="position:relative">
+        <div class="car-track" id="ct">${cardsHTML}</div>
+        <button class="car-nav l" onclick="mc(-1)">‹</button>
+        <button class="car-nav r" onclick="mc(1)">›</button>
+      </div>
+      <div style="display:flex;justify-content:center;gap:4px;padding:5px 0" id="cdots">
+        ${Array.from({length:cardCount},(_,i)=>`<div style="width:5px;height:5px;border-radius:50%;background:${i===0?'#3897f0':'#dbdbdb'};cursor:pointer" onclick="gs(${i})"></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;padding:4px 10px;font-size:17px;color:#262626"><span>♡</span><span>💬</span><span>↗</span><span style="margin-left:auto">🔖</span></div>
+      <div style="padding:0 10px 4px;font-size:12px;font-weight:700;color:#262626">2,341 likes</div>
+      <div style="padding:0 10px 6px;font-size:12px;color:#262626;line-height:1.4"><strong>${esc(igHandle)}</strong> ${esc(primText)}</div>
+      <div style="margin:0 10px 10px">
+        <button style="width:100%;padding:8px;background:#3897f0;border:none;border-radius:4px;color:#fff;font-size:12px;font-weight:700;cursor:pointer">${esc(cta)}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── CAROUSEL JS (injected into preview) ──
+const carJs=`<script>
+var _cp=0,_total=${0};
+function mc(d){_cp=(_cp+d+_total)%_total;upd();}
+function gs(i){_cp=i;upd();}
+function upd(){
+  var t=document.getElementById('ct');
+  if(t)t.style.transform='translateX(-'+(_cp*100)+'%)';
+  var dots=document.querySelectorAll('#cdots>div, #cdots>.c-dot');
+  dots.forEach(function(d,i){
+    if(i===_cp){d.style.background='#1877f2';d.classList&&d.classList.add('on');}
+    else{d.style.background='#d3d3d3';d.classList&&d.classList.remove('on');}
+  });
+}
+<\/script>`;
+
+function render(){
+  readState();
+  const texts=getActiveTexts();
+  document.getElementById('varTxt').textContent='Text '+(varIdx%Math.max(1,texts.length)+1)+' of '+texts.length+' · '+cardCount+' cards';
+
+  let frames='';
+  const isIg=platform==='ig';
+
+  const buildHtml=(isDesk=false)=>{
+    const inner=isIg?buildIgCarousel():buildFbCarousel(isDesk);
+    const injectJs=carJs.replace('var _total=0','var _total='+cardCount);
+    return inner+injectJs;
+  };
+
+  if(device==='mobile'||device==='all'){
+    frames+=wrapPhone(buildHtml(false));
+  }
+  if(device==='tablet'||device==='all'){
+    frames+=wrapTablet(buildHtml(false));
+  }
+  if(device==='desktop'||device==='all'){
+    frames+=wrapDesktop(buildHtml(true), isIg?'instagram.com':'facebook.com');
+  }
+  document.getElementById('stage').innerHTML=frames;
+}
+
+// ── DEVICE WRAPPERS ──
+function wrapPhone(html){
+  return `<div class="device-wrap"><div class="device-label">📱 Mobile · 375×812</div>
+  <div class="phone-frame"><div class="phone-top-bar"><div class="phone-pill-notch"><div class="phone-cam"></div><div class="phone-speaker"></div></div></div>
+  <div class="phone-screen">${html}</div></div></div>`;
+}
+function wrapTablet(html){
+  return `<div class="device-wrap"><div class="device-label">⬛ Tablet · 768×1024</div>
+  <div class="tablet-frame"><div class="tablet-bar"></div><div class="tablet-screen">${html}</div></div></div>`;
+}
+function wrapDesktop(html,url){
+  return `<div class="device-wrap"><div class="device-label">🖥 Desktop · 1280×800</div>
+  <div class="desktop-frame"><div class="desktop-chrome"><div class="dc-dot dc-r"></div><div class="dc-dot dc-y"></div><div class="dc-dot dc-g"></div>
+  <div class="dc-url"><div class="dc-url-txt">🔒 ${url}</div></div></div>
+  <div class="desktop-screen">${html}</div></div></div>`;
+}
+
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cnt(el,id,max){const l=el.value.length;const c=document.getElementById(id);if(c){c.textContent=l+'/'+max;c.className='field-cnt'+(l>max?' over':l>max*0.8?' warn':'');}}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+// init
+buildCardList();
+// seed default headlines
+const defaults=['Wireless Earbuds Pro X1','Smart Watch Series 4','Laptop Sleeve Ultra Slim','USB-C Hub 7-in-1','Portable Charger 20K'];
+const descDefaults=['Free Shipping','Best Seller','New Arrival','Top Rated','Limited Offer'];
+const priceDefaults=['$89.99','$199.99','$34.99','$49.99','$39.99'];
+for(let i=0;i<Math.min(3,MAX_CARDS);i++){
+  cardData[i].headline=defaults[i]||''; cardData[i].desc=descDefaults[i]||''; cardData[i].price=priceDefaults[i]||'';
+}
+buildCardList();
+// init char counts for primary texts
+for(let i=0;i<5;i++){const el=document.getElementById('pt'+i);if(el)cnt(el,'pc'+i,125);}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Display Ads · Ad Preview Studio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.size-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.stab{padding:6px 11px;border:1px solid var(--border);border-radius:var(--r-sm);background:transparent;color:var(--text3);font-family:var(--font-m);font-size:10px;cursor:pointer;transition:all 0.15s;letter-spacing:.04em;white-space:nowrap}
+.stab.active{border-color:var(--accent);background:rgba(99,102,241,0.1);color:var(--accent2)}
+.img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.img-slot{aspect-ratio:1;border:1.5px dashed var(--border2);border-radius:var(--r-sm);cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:all 0.15s;background:var(--s3)}
+.img-slot:hover{border-color:var(--accent)}
+.img-slot.filled{border-style:solid;border-color:var(--accent)}
+.img-slot input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.img-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.img-slot.filled img{display:block}
+.img-slot-lbl{font-size:8px;color:var(--text3);font-family:var(--font-m);letter-spacing:.06em;text-transform:uppercase;z-index:1}
+.img-slot-icon{font-size:16px;z-index:1;color:var(--text4)}
+.img-slot.filled .img-slot-icon,.img-slot.filled .img-slot-lbl{display:none}
+.img-slot-del{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(239,68,68,0.85);color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:10;border:none;font-weight:700}
+.img-slot.filled .img-slot-del{display:flex}
+/* Display ad sizes */
+.display-banner{background:#fff;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.display-banner .ad-inner{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column}
+/* google display preview wrapper */
+.display-page-bg{background:#f1f3f4;padding:14px;min-height:220px;font-family:Arial,Helvetica,sans-serif}
+.dp-header{background:#fff;border-bottom:1px solid #ebebeb;padding:8px 14px;margin:-14px -14px 12px;display:flex;align-items:center;gap:10px}
+.dp-logo-txt{font-size:18px;font-weight:700}
+.dp-sbar{border:1px solid #dfe1e5;border-radius:22px;padding:5px 12px;font-size:12px;color:#202124;flex:1;max-width:400px;display:flex;align-items:center;gap:6px}
+.dp-article{background:#fff;border-radius:6px;padding:12px;margin-bottom:10px;font-size:12px;color:#202124;line-height:1.6}
+.dp-article h3{font-size:14px;color:#1a0dab;margin-bottom:5px}
+/* Leaderboard (728×90) */
+.size-728{width:100%;max-width:700px;height:88px}
+/* Medium Rectangle (300×250) */
+.size-300{width:300px;height:250px}
+/* Wide Skyscraper (160×600) */
+.size-160{width:160px;height:600px}
+/* Mobile Banner (320×50) */
+.size-320{width:100%;max-width:320px;height:50px}
+/* Ad content layouts */
+.ad-leaderboard{display:flex;align-items:center;padding:6px 10px;gap:10px;height:100%;box-sizing:border-box;border:1px solid #e0e0e0}
+.ad-ldr-img{width:70px;height:70px;object-fit:cover;flex-shrink:0;border-radius:3px}
+.ad-ldr-img-ph{width:70px;height:70px;background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(255,255,255,0.3)}
+.ad-ldr-text{flex:1;min-width:0}
+.ad-ldr-headline{font-size:14px;font-weight:700;color:#202124;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-ldr-desc{font-size:12px;color:#4d5156;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-ldr-cta{padding:7px 14px;border:none;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.ad-ldr-brand{font-size:10px;color:#70757a;margin-top:1px}
+/* Medium Rectangle */
+.ad-rect{display:flex;flex-direction:column;height:100%;border:1px solid #e0e0e0}
+.ad-rect-img{width:100%;height:140px;object-fit:cover;flex-shrink:0}
+.ad-rect-img-ph{width:100%;height:140px;background:linear-gradient(135deg,#1a1a2e,#0f3460,#e94560);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:32px;color:rgba(255,255,255,0.3)}
+.ad-rect-body{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between}
+.ad-rect-hl{font-size:14px;font-weight:700;color:#202124;margin-bottom:3px;line-height:1.3}
+.ad-rect-desc{font-size:11px;color:#4d5156;flex:1;line-height:1.4;margin-bottom:6px}
+.ad-rect-footer{display:flex;align-items:center;justify-content:space-between}
+.ad-rect-brand{font-size:10px;color:#70757a}
+.ad-rect-cta{padding:6px 12px;border:none;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer}
+/* Skyscraper */
+.ad-sky{display:flex;flex-direction:column;height:100%;border:1px solid #e0e0e0}
+.ad-sky-img{width:100%;height:200px;object-fit:cover;flex-shrink:0}
+.ad-sky-img-ph{width:100%;height:200px;background:linear-gradient(180deg,#1a1a2e,#0f3460,#e94560);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:32px;color:rgba(255,255,255,0.3)}
+.ad-sky-body{flex:1;padding:8px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.ad-sky-brand{font-size:11px;font-weight:700;color:#202124}
+.ad-sky-hl{font-size:13px;font-weight:700;color:#202124;line-height:1.3}
+.ad-sky-desc{font-size:11px;color:#4d5156;line-height:1.4;flex:1}
+.ad-sky-cta{padding:8px 14px;border:none;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;width:100%}
+/* Mobile Banner */
+.ad-mob-ban{display:flex;align-items:center;padding:4px 8px;gap:8px;height:100%;box-sizing:border-box;border:1px solid #e0e0e0}
+.ad-mob-ban-img{width:38px;height:38px;object-fit:cover;border-radius:3px;flex-shrink:0}
+.ad-mob-ban-img-ph{width:38px;height:38px;background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:rgba(255,255,255,0.3)}
+.ad-mob-ban-hl{flex:1;font-size:11px;font-weight:700;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-mob-ban-cta{padding:5px 10px;border:none;border-radius:3px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+/* ad label */
+.ad-label-corner{position:absolute;top:2px;left:2px;background:rgba(0,0,0,0.55);color:#fff;font-size:8px;padding:1px 4px;border-radius:2px;font-family:monospace;letter-spacing:.04em;z-index:5}
+/* size badge */
+.size-badge{display:inline-block;background:var(--s4);border:1px solid var(--border2);border-radius:4px;font-family:var(--font-m);font-size:9px;color:var(--text3);padding:2px 6px;margin-bottom:6px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo"><div class="nav-logo-gem">✦</div>Ad Preview Studio</a>
+  <div class="nav-pages">
+    <a href="carousel.html" class="nav-page"><span class="nav-dot dot-meta"></span>Carousel</a>
+    <a href="video.html" class="nav-page"><span class="nav-dot dot-meta"></span>Video</a>
+    <a href="google.html" class="nav-page"><span class="nav-dot dot-google"></span>Google Search</a>
+    <a href="youtube.html" class="nav-page"><span class="nav-dot dot-yt"></span>YouTube</a>
+    <a href="display.html" class="nav-page active"><span class="nav-dot dot-display"></span>Display</a>
+  </div>
+  <div class="nav-right"><span class="nav-tag">DISPLAY</span></div>
+</nav>
+
+<div class="page-layout">
+<!-- ══ LEFT ══ -->
+<div class="left-col">
+  <div class="lp-section">
+    <div class="lp-label">Brand</div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Business Name</span></div><input id="brandName" value="NovaTech" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Website URL</span></div><input id="brandUrl" value="novatech.store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">CTA Button</span></div>
+      <select id="ctaText" onchange="render()">
+        <option>Shop Now</option><option>Learn More</option><option>Sign Up</option><option>Get Offer</option><option>Book Now</option><option>Download</option><option>Buy Now</option>
+      </select>
+    </div>
+    <div class="field"><div class="field-row"><span class="field-lbl">CTA Color</span></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--border2);overflow:hidden;position:relative;cursor:pointer">
+          <div id="ctaColorSwatch" style="position:absolute;inset:0;background:#1a73e8"></div>
+          <input type="color" id="ctaColor" value="#1a73e8" oninput="document.getElementById('ctaColorSwatch').style.background=this.value;render()" style="position:absolute;inset:-4px;opacity:0;cursor:pointer;width:calc(100%+8px);height:calc(100%+8px)">
+        </div>
+        <span style="font-size:11px;color:var(--text3)" id="ctaColorTxt">#1a73e8</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">Images <span style="font-size:9px;color:var(--text3);font-family:var(--font-m);font-weight:400;margin-left:3px">Up to 15</span></div>
+    <div class="img-grid" id="imgGrid"></div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">5 Headlines <span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">(≤30 chars)</span></div>
+    <div id="hlSec"></div>
+  </div>
+  <div class="lp-section">
+    <div class="lp-label">5 Long Headlines <span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">(≤90 chars)</span></div>
+    <div id="lhlSec"></div>
+  </div>
+  <div class="lp-section">
+    <div class="lp-label">5 Descriptions <span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">(≤90 chars)</span></div>
+    <div id="descSec"></div>
+  </div>
+  <div class="lp-section">
+    <button class="btn-primary" onclick="render()">↻ Update Preview</button>
+  </div>
+</div>
+
+<!-- ══ RIGHT ══ -->
+<div class="right-col">
+  <div class="preview-toolbar">
+    <div class="pt-title">Display Ad Preview</div>
+    <span class="pt-badge bd">DISPLAY</span>
+    <div class="size-tabs" id="sizeTabs">
+      <button class="stab active" onclick="setSize('all',this)">All Sizes</button>
+      <button class="stab" onclick="setSize('300',this)">300×250</button>
+      <button class="stab" onclick="setSize('728',this)">728×90</button>
+      <button class="stab" onclick="setSize('160',this)">160×600</button>
+      <button class="stab" onclick="setSize('320',this)">320×50</button>
+    </div>
+    <button class="btn-refresh" onclick="cycleVar()">⟳ Next Variation</button>
+    <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">Variation 1 · Image 1</span></div>
+  </div>
+  <div class="preview-stage" id="stage" style="flex-wrap:wrap;align-items:flex-start;gap:24px;padding:24px"></div>
+</div>
+</div>
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
+
+<script>
+const MAX_IMGS=15;
+const imgSrcs=new Array(MAX_IMGS).fill(null);
+let sizeFilter='all', varIdx=0;
+const headlines=['NovaTech Pro X1','Feel Every Beat','Best Sound 2025','ANC Earbuds Now','Shop NovaTech'];
+const longHeadlines=['NovaTech Earbuds Pro X1 — Crystal Clear Sound & ANC','Experience Sound Like Never Before With NovaTech','Premium ANC Earbuds With 40-Hour Battery — Free Shipping','The Award-Winning NovaTech Pro X1 Is Here','Shop NovaTech\'s Best-Selling Earbuds Today'];
+const descriptions=['Active noise cancellation, 40hr battery, crystal clear sound. Shop now.','Award-winning wireless earbuds. Free shipping & 30-day returns.','Premium ANC earbuds with waterproof design and studio-quality sound.','Save 15% on NovaTech Earbuds Pro X1. Free express shipping on all orders.','Best-in-class ANC at an unbeatable price. Try risk-free today.'];
+
+function buildImgGrid(){
+  const g=document.getElementById('imgGrid');
+  g.innerHTML=Array.from({length:MAX_IMGS},(_,i)=>`
+    <div class="img-slot${imgSrcs[i]?' filled':''}" id="is${i}">
+      <input type="file" accept="image/*" onchange="handleImg(${i},this)">
+      ${imgSrcs[i]?`<img src="${imgSrcs[i]}" alt="">`:''}
+      <span class="img-slot-icon">+</span>
+      <span class="img-slot-lbl">IMG ${i+1}</span>
+      <button class="img-slot-del" onclick="delImg(${i},event)">✕</button>
+    </div>`).join('');
+}
+
+function handleImg(i,input){if(!input.files||!input.files[0])return;imgSrcs[i]=URL.createObjectURL(input.files[0]);buildImgGrid();render();toast('Image '+(i+1)+' uploaded');}
+function delImg(i,e){e.stopPropagation();imgSrcs[i]=null;buildImgGrid();render();}
+
+function getActiveImgs(){return imgSrcs.filter(Boolean);}
+function getCurrentImg(){const a=getActiveImgs();return a.length?a[varIdx%a.length]:null;}
+
+function buildCopyFields(){
+  document.getElementById('hlSec').innerHTML=headlines.map((v,i)=>`<div class="field"><div class="field-row"><span class="field-lbl">Headline ${i+1}</span><span class="field-cnt" id="hlc${i}">0/30</span></div><input id="hl${i}" value="${esc(v)}" oninput="cnt(this,'hlc${i}',30);headlines[${i}]=this.value;render()" placeholder="Headline ${i+1}…"></div>`).join('');
+  document.getElementById('lhlSec').innerHTML=longHeadlines.map((v,i)=>`<div class="field"><div class="field-row"><span class="field-lbl">Long Headline ${i+1}</span><span class="field-cnt" id="lhlc${i}">0/90</span></div><input id="lhl${i}" value="${esc(v)}" oninput="cnt(this,'lhlc${i}',90);longHeadlines[${i}]=this.value;render()" placeholder="Long headline ${i+1}…"></div>`).join('');
+  document.getElementById('descSec').innerHTML=descriptions.map((v,i)=>`<div class="field"><div class="field-row"><span class="field-lbl">Description ${i+1}</span><span class="field-cnt" id="descc${i}">0/90</span></div><textarea id="desc${i}" oninput="cnt(this,'descc${i}',90);descriptions[${i}]=this.value;render()" placeholder="Description ${i+1}…" style="min-height:44px">${esc(v)}</textarea></div>`).join('');
+  headlines.forEach((_,i)=>{const e=document.getElementById('hl'+i);if(e)cnt(e,'hlc'+i,30);});
+  longHeadlines.forEach((_,i)=>{const e=document.getElementById('lhl'+i);if(e)cnt(e,'lhlc'+i,90);});
+  descriptions.forEach((_,i)=>{const e=document.getElementById('desc'+i);if(e)cnt(e,'descc'+i,90);});
+}
+
+function readState(){
+  headlines.forEach((_,i)=>{const e=document.getElementById('hl'+i);if(e)headlines[i]=e.value;});
+  longHeadlines.forEach((_,i)=>{const e=document.getElementById('lhl'+i);if(e)longHeadlines[i]=e.value;});
+  descriptions.forEach((_,i)=>{const e=document.getElementById('desc'+i);if(e)descriptions[i]=e.value;});
+}
+
+function cycleVar(){readState();varIdx=(varIdx+1)%5;render();const ai=getActiveImgs();toast('Variation '+(varIdx+1)+(ai.length?' · Image '+(varIdx%ai.length+1)+' of '+ai.length:''));}
+function setSize(s,btn){sizeFilter=s;document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+
+function getVals(){
+  const v=varIdx%5;
+  return{hl:headlines[v]||headlines[0],lhl:longHeadlines[v]||longHeadlines[0],desc:descriptions[v]||descriptions[0],brand:document.getElementById('brandName').value||'Brand',url:document.getElementById('brandUrl').value||'brand.com',cta:document.getElementById('ctaText').value,color:document.getElementById('ctaColor').value||'#1a73e8',img:getCurrentImg()};
+}
+
+function imgOrPh(cls,w,h,imgSrc){
+  if(imgSrc)return`<img class="${cls}" src="${imgSrc}" alt="">`;
+  const ph=cls.includes('rect-img')?'ad-rect-img-ph':cls.includes('sky-img')?'ad-sky-img-ph':cls.includes('ldr-img')?'ad-ldr-img-ph':'ad-mob-ban-img-ph';
+  return`<div class="${ph}" style="${w?'width:'+w+'px;':''}${h?'height:'+h+'px;':''}">🖼</div>`;
+}
+
+function buildRect(v){return`<div class="size-300"><div class="ad-rect" style="background:#fff"><div class="ad-label-corner">Ad</div>${v.img?`<img class="ad-rect-img" src="${v.img}">`:'<div class="ad-rect-img-ph">🖼</div>'}<div class="ad-rect-body"><div><div class="ad-rect-hl">${esc(v.hl)}</div><div class="ad-rect-desc">${esc(v.desc)}</div></div><div class="ad-rect-footer"><div class="ad-rect-brand">${esc(v.brand)}</div><button class="ad-rect-cta" style="background:${v.color};color:#fff">${esc(v.cta)}</button></div></div></div></div>`;}
+function buildLeader(v){return`<div class="size-728"><div class="ad-leaderboard" style="background:#fff"><div class="ad-label-corner">Ad</div>${v.img?`<img class="ad-ldr-img" src="${v.img}">`:'<div class="ad-ldr-img-ph">🖼</div>'}<div class="ad-ldr-text"><div class="ad-ldr-headline">${esc(v.lhl)}</div><div class="ad-ldr-desc">${esc(v.desc)}</div><div class="ad-ldr-brand">${esc(v.brand)} · ${esc(v.url)}</div></div><button class="ad-ldr-cta" style="background:${v.color};color:#fff">${esc(v.cta)}</button></div></div>`;}
+function buildSky(v){return`<div class="size-160"><div class="ad-sky" style="background:#fff"><div class="ad-label-corner">Ad</div>${v.img?`<img class="ad-sky-img" src="${v.img}">`:'<div class="ad-sky-img-ph">🖼</div>'}<div class="ad-sky-body"><div class="ad-sky-brand">${esc(v.brand)}</div><div class="ad-sky-hl">${esc(v.lhl)}</div><div class="ad-sky-desc">${esc(v.desc)}</div><button class="ad-sky-cta" style="background:${v.color};color:#fff">${esc(v.cta)}</button></div></div></div>`;}
+function buildMobBan(v){return`<div class="size-320"><div class="ad-mob-ban" style="background:#fff"><div class="ad-label-corner">Ad</div>${v.img?`<img class="ad-mob-ban-img" src="${v.img}">`:'<div class="ad-mob-ban-img-ph">🖼</div>'}<div class="ad-mob-ban-hl">${esc(v.hl)}</div><button class="ad-mob-ban-cta" style="background:${v.color};color:#fff">${esc(v.cta)}</button></div></div>`;}
+
+function makeAdWrap(sizeLabel, adHtml){
+  return`<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">
+    <span class="size-badge">${sizeLabel}</span>
+    ${adHtml}
+  </div>`;
+}
+
+function render(){
+  readState();
+  document.getElementById('ctaColorTxt').textContent=document.getElementById('ctaColor').value;
+  const v=getVals();
+  const ai=getActiveImgs();
+  document.getElementById('varTxt').textContent='Var '+(varIdx+1)+(ai.length?' · Img '+(varIdx%ai.length+1)+'/'+ai.length:'');
+  const s=document.getElementById('stage');
+  let html='';
+  if(sizeFilter==='all'||sizeFilter==='300') html+=makeAdWrap('300×250 · Medium Rectangle',buildRect(v));
+  if(sizeFilter==='all'||sizeFilter==='728') html+=makeAdWrap('728×90 · Leaderboard',buildLeader(v));
+  if(sizeFilter==='all'||sizeFilter==='160') html+=makeAdWrap('160×600 · Wide Skyscraper',buildSky(v));
+  if(sizeFilter==='all'||sizeFilter==='320') html+=makeAdWrap('320×50 · Mobile Banner',buildMobBan(v));
+  s.innerHTML=html;
+}
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cnt(el,id,max){const l=el.value.length;const c=document.getElementById(id);if(c){c.textContent=l+'/'+max;c.className='field-cnt'+(l>max?' over':l>max*0.88?' warn':'');}}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+buildImgGrid(); buildCopyFields(); render();
+</script>
+</body>
+</html>

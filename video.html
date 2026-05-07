@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Ads · Ad Preview Studio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.placement-tabs{display:flex;gap:4px;margin-bottom:0;flex-wrap:wrap}
+.ptab{padding:6px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:transparent;color:var(--text3);font-family:var(--font-m);font-size:10px;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em;white-space:nowrap}
+.ptab.active{border-color:var(--accent);background:rgba(99,102,241,0.1);color:var(--accent2)}
+.copy-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo"><div class="nav-logo-gem">✦</div>Ad Preview Studio</a>
+  <div class="nav-pages">
+    <a href="carousel.html" class="nav-page"><span class="nav-dot dot-meta"></span>Carousel</a>
+    <a href="video.html" class="nav-page active"><span class="nav-dot dot-meta"></span>Video</a>
+    <a href="google.html" class="nav-page"><span class="nav-dot dot-google"></span>Google Search</a>
+    <a href="youtube.html" class="nav-page"><span class="nav-dot dot-yt"></span>YouTube</a>
+    <a href="display.html" class="nav-page"><span class="nav-dot dot-display"></span>Display</a>
+  </div>
+  <div class="nav-right"><span class="nav-tag">VIDEO</span></div>
+</nav>
+
+<div class="page-layout">
+<!-- ══ LEFT ══ -->
+<div class="left-col">
+  <div class="lp-section">
+    <div class="lp-label">Brand</div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Page Name</span></div><input id="brandName" value="NovaTech Store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Website URL</span></div><input id="brandUrl" value="novatech.store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">CTA Button</span></div>
+      <select id="ctaText" onchange="render()">
+        <option>Shop Now</option><option>Learn More</option><option>Sign Up</option><option>Get Offer</option><option>Watch More</option><option>Subscribe</option><option>Download</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">Video Asset</div>
+    <div class="upload-zone" id="vidZone">
+      <input type="file" accept="video/*" onchange="handleVid(this)">
+      <div class="uz-icon">🎬</div>
+      <div class="uz-lbl">Upload Video</div>
+      <div class="uz-sub">MP4 · MOV · WEBM</div>
+      <video class="uz-preview-vid" id="vidPrev" muted loop playsinline></video>
+      <div class="uz-name" id="vidName"></div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="lp-label">Thumbnail / Fallback Image</div>
+      <div class="upload-zone" id="thumbZone">
+        <input type="file" accept="image/*" onchange="handleThumb(this)">
+        <div class="uz-icon">🖼</div>
+        <div class="uz-lbl">Upload Thumbnail</div>
+        <div class="uz-sub">JPG · PNG</div>
+        <img class="uz-preview-img" id="thumbPrev" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">5 Primary Texts</div>
+    <div id="ptSection"></div>
+  </div>
+  <div class="lp-section">
+    <div class="lp-label">5 Headlines</div>
+    <div id="hlSection"></div>
+  </div>
+
+  <div class="lp-section">
+    <button class="btn-primary" onclick="render()">↻ Update Preview</button>
+  </div>
+</div>
+
+<!-- ══ RIGHT ══ -->
+<div class="right-col">
+  <div class="preview-toolbar">
+    <div class="pt-title">Video Ad Preview</div>
+    <span class="pt-badge bm">META</span>
+    <div class="placement-tabs">
+      <button class="ptab active" onclick="setPlacement('fb-feed',this)">FB Feed</button>
+      <button class="ptab" onclick="setPlacement('fb-story',this)">FB Story</button>
+      <button class="ptab" onclick="setPlacement('ig-feed',this)">IG Feed</button>
+      <button class="ptab" onclick="setPlacement('ig-story',this)">IG Story</button>
+      <button class="ptab" onclick="setPlacement('ig-reels',this)">IG Reels</button>
+    </div>
+    <div class="device-group">
+      <button class="dev-btn active" onclick="setDev('mobile',this)">📱</button>
+      <button class="dev-btn" onclick="setDev('tablet',this)">⬛</button>
+      <button class="dev-btn" onclick="setDev('desktop',this)">🖥</button>
+      <button class="dev-btn" onclick="setDev('all',this)">⊞</button>
+    </div>
+    <button class="btn-refresh" onclick="cycleVar()">⟳ Next Variation</button>
+    <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">H1 · T1</span></div>
+  </div>
+  <div class="preview-stage" id="stage"></div>
+</div>
+</div>
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
+
+<script>
+let vidSrc=null, thumbSrc=null;
+let placement='fb-feed', device='mobile', varIdx=0;
+const primaryTexts=['Discover our latest collection — crafted for the modern you. ✨','Shop the future of tech. Sleek designs, unbeatable prices. 🚀','Premium quality meets everyday affordability.','Limited time offer — don\'t miss out!',''];
+const headlines=['NovaTech Earbuds Pro X1','Feel Every Beat — New ANC Earbuds','Premium Sound, Unbeatable Price','Shop NovaTech Today — Free Shipping',''];
+const STORY_ONLY=['fb-story','ig-story','ig-reels'];
+
+function buildFields(){
+  let ptHtml='', hlHtml='';
+  for(let i=0;i<5;i++){
+    ptHtml+=`<div class="field"><div class="field-row"><span class="field-lbl">Text ${i+1}</span><span class="field-cnt" id="pc${i}">0/125</span></div><textarea id="pt${i}" oninput="cnt(this,'pc${i}',125)" placeholder="Primary text…">${esc(primaryTexts[i])}</textarea></div>`;
+    hlHtml+=`<div class="field"><div class="field-row"><span class="field-lbl">Headline ${i+1}</span><span class="field-cnt" id="hc${i}">0/40</span></div><input id="hl${i}" value="${esc(headlines[i])}" oninput="cnt(this,'hc${i}',40)" placeholder="Headline…"></div>`;
+  }
+  document.getElementById('ptSection').innerHTML=ptHtml;
+  document.getElementById('hlSection').innerHTML=hlHtml;
+  for(let i=0;i<5;i++){
+    const pe=document.getElementById('pt'+i); if(pe) cnt(pe,'pc'+i,125);
+    const he=document.getElementById('hl'+i); if(he) cnt(he,'hc'+i,40);
+  }
+}
+
+function handleVid(input){
+  if(!input.files||!input.files[0]) return;
+  vidSrc=URL.createObjectURL(input.files[0]);
+  const v=document.getElementById('vidPrev'); v.src=vidSrc; v.classList.add('show'); v.play();
+  document.getElementById('vidName').textContent=input.files[0].name; document.getElementById('vidName').classList.add('show');
+  document.getElementById('vidZone').classList.add('has-asset');
+  render(); toast('Video uploaded');
+}
+function handleThumb(input){
+  if(!input.files||!input.files[0]) return;
+  thumbSrc=URL.createObjectURL(input.files[0]);
+  const img=document.getElementById('thumbPrev'); img.src=thumbSrc; img.classList.add('show');
+  document.getElementById('thumbZone').classList.add('has-asset');
+  render(); toast('Thumbnail uploaded');
+}
+
+function getTexts(){return primaryTexts.filter(t=>t.trim());}
+function getHeadlines(){return headlines.filter(h=>h.trim());}
+function readState(){for(let i=0;i<5;i++){const p=document.getElementById('pt'+i);if(p)primaryTexts[i]=p.value;const h=document.getElementById('hl'+i);if(h)headlines[i]=h.value;}}
+function cycleVar(){readState();const tl=getTexts().length,hl=getHeadlines().length;varIdx=(varIdx+1)%Math.max(1,tl,hl);render();toast('Variation '+(varIdx+1));}
+function setDev(d,btn){device=d;document.querySelectorAll('.dev-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function setPlacement(p,btn){placement=p;document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+
+function mediaContent(aspect){
+  if(vidSrc) return `<video src="${vidSrc}" style="width:100%;aspect-ratio:${aspect};display:block;object-fit:cover" muted autoplay loop playsinline></video>`;
+  if(thumbSrc) return `<img src="${thumbSrc}" style="width:100%;aspect-ratio:${aspect};display:block;object-fit:cover">`;
+  return `<div style="width:100%;aspect-ratio:${aspect};background:linear-gradient(135deg,#1a1a2e,#0f3460,#e94560);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,0.4)"><span style="font-size:28px">🎬</span><span style="font-size:9px;font-family:monospace;letter-spacing:0.08em;text-transform:uppercase">Upload video or thumbnail</span></div>`;
+}
+
+function buildFbFeed(){
+  readState();
+  const texts=getTexts(), hls=getHeadlines();
+  const pText=texts[varIdx%Math.max(1,texts.length)]||'Add primary text';
+  const headline=hls[varIdx%Math.max(1,hls.length)]||'Headline';
+  const brand=document.getElementById('brandName').value||'Brand';
+  const url=document.getElementById('brandUrl').value||'brand.com';
+  const cta=document.getElementById('ctaText').value;
+  return `<div style="background:#fff;font-family:-apple-system,'Segoe UI',sans-serif">
+    <div class="fb-bar"><div class="fb-logo-txt">f</div><div class="fb-icons-row"><div class="fb-icon-circ">🔍</div><div class="fb-icon-circ">💬</div></div></div>
+    <div class="fb-post-wrap">
+      <div class="fb-post-head"><div class="fb-av" style="background:#1877f2">${brand.charAt(0).toUpperCase()}</div><div><div class="fb-page-nm">${esc(brand)}</div><div class="fb-spons"><span class="fb-spons-dot"></span> Sponsored</div></div><div class="fb-more">⋯</div></div>
+      <div class="fb-cap">${esc(pText)}</div>
+      <div style="position:relative">${mediaContent('16/9')}
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <div style="width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,0.5);border:2px solid rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center">
+            <span style="border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:3px;display:block"></span>
+          </div>
+        </div>
+        <div style="position:absolute;bottom:6px;right:8px;background:rgba(0,0,0,0.65);color:#fff;font-size:9px;padding:2px 5px;border-radius:2px;font-family:monospace">0:30</div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,0.3)"><div style="height:100%;width:22%;background:#1877f2"></div></div>
+      </div>
+      <div class="fb-footer-bar"><div class="fb-footer-meta"><div class="fb-footer-title">${esc(headline)}</div><div class="fb-footer-sub">${esc(url)}</div></div><button class="fb-cta-btn" style="background:#1877f2;color:#fff">${esc(cta)}</button></div>
+      <div class="fb-react-row"><div class="fb-react">👍 Like</div><div class="fb-react">💬 Comment</div><div class="fb-react">↗ Share</div></div>
+    </div>
+  </div>`;
+}
+
+function buildStory(isReels){
+  readState();
+  const texts=getTexts(), hls=getHeadlines();
+  const pText=texts[varIdx%Math.max(1,texts.length)]||'Add primary text';
+  const headline=hls[varIdx%Math.max(1,hls.length)]||'Headline';
+  const brand=document.getElementById('brandName').value||'Brand';
+  const cta=document.getElementById('ctaText').value;
+
+  const mediaBg=vidSrc?`<video src="${vidSrc}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" muted autoplay loop playsinline></video>`
+    :thumbSrc?`<img src="${thumbSrc}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    :`<div style="position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e,#0f3460,#e94560)"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,0.35);"><span style="font-size:32px">🎬</span></div>`;
+
+  if(isReels){
+    return `<div style="position:relative;width:100%;aspect-ratio:9/16;background:#000;overflow:hidden">
+      ${mediaBg}
+      <div style="position:absolute;top:0;left:0;right:0;padding:8px 10px;z-index:10;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:14px;font-weight:800;color:#fff">Reels</div>
+        <div style="color:#fff;font-size:16px">📷</div>
+      </div>
+      <div style="position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:16px;align-items:center;z-index:10">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer">♡</div><div style="font-size:9px;color:#fff">12K</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer">💬</div><div style="font-size:9px;color:#fff">248</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer">↗</div><div style="font-size:9px;color:#fff">Share</div></div>
+      </div>
+      <div style="position:absolute;bottom:0;left:0;right:50px;padding:10px 12px 14px;z-index:10">
+        <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:3px">${esc(brand)}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.85);margin-bottom:5px;line-height:1.4">${esc(pText)}</div>
+        <div style="font-size:9px;color:rgba(255,255,255,0.55);font-family:monospace;margin-bottom:7px">Sponsored</div>
+        <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.35);border-radius:20px;padding:7px 14px;color:#fff;font-size:12px;font-weight:600;cursor:pointer">${esc(cta)} ↗</div>
+      </div>
+    </div>`;
+  }
+
+  // Story
+  return `<div style="position:relative;width:100%;aspect-ratio:9/16;background:#000;overflow:hidden">
+    ${mediaBg}
+    <div style="position:absolute;top:0;left:0;right:0;padding:8px 10px 4px;z-index:10">
+      <div style="display:flex;gap:3px;margin-bottom:8px">${'<div style="flex:1;height:2px;border-radius:1px;background:rgba(255,255,255,0.35)"></div>'.repeat(3)}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div style="width:28px;height:28px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1.5px solid #fff">${brand.charAt(0).toUpperCase()}</div>
+        <div style="font-size:12px;font-weight:600;color:#fff;flex:1">${esc(brand)}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.7)">Sponsored</div>
+        <div style="color:#fff;cursor:pointer">✕</div>
+      </div>
+    </div>
+    <div style="position:absolute;top:50px;right:10px;background:rgba(0,0,0,0.5);color:#fff;font-size:9px;padding:3px 7px;border-radius:3px;z-index:10;font-family:monospace">Sponsored</div>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center;pointer-events:none;z-index:5">
+      <div style="font-size:10px;color:rgba(255,255,255,0.55);letter-spacing:0.12em;text-transform:uppercase;font-family:monospace">${esc(brand)}</div>
+      <div style="font-size:22px;font-weight:800;color:#fff;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,0.6)">${esc(headline)}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.8)">${esc(pText.slice(0,60))}</div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;z-index:10;padding:10px 12px 14px">
+      <div style="text-align:center;color:rgba(255,255,255,0.7);font-size:10px;margin-bottom:6px;display:flex;flex-direction:column;align-items:center;gap:2px"><span>See More</span><span style="font-size:8px">▲</span></div>
+      <button style="width:100%;padding:10px;background:#fff;border:none;border-radius:25px;font-size:13px;font-weight:700;color:#000;cursor:pointer">${esc(cta)} ↗</button>
+    </div>
+  </div>`;
+}
+
+function buildIgFeed(){
+  readState();
+  const texts=getTexts(), hls=getHeadlines();
+  const pText=texts[varIdx%Math.max(1,texts.length)]||'Add primary text';
+  const brand=document.getElementById('brandName').value||'Brand';
+  const cta=document.getElementById('ctaText').value;
+  const igHandle=brand.toLowerCase().replace(/\s+/g,'_');
+  return `<div style="background:#fff;font-family:-apple-system,'Segoe UI',sans-serif">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #efefef">
+      <div style="font-size:15px;font-weight:800;font-style:italic;color:#262626;font-family:Georgia,serif">Instagram</div>
+      <div style="display:flex;gap:12px;font-size:17px;color:#262626"><span>♡</span><span>✉</span></div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;gap:7px;padding:7px 10px">
+        <div style="width:30px;height:30px;border-radius:50%;background:#e94560;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${brand.charAt(0).toUpperCase()}</div>
+        <div><div style="font-size:12px;font-weight:700;color:#262626">${esc(igHandle)}</div><div style="font-size:10px;color:#8e8e8e">Sponsored</div></div>
+        <div style="margin-left:auto;font-size:17px;color:#262626">⋯</div>
+      </div>
+      <div style="position:relative">${mediaContent('1/1')}
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <div style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,0.5);border:2px solid rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center">
+            <span style="border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px;display:block"></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;padding:5px 10px;font-size:17px;color:#262626"><span>♡</span><span>💬</span><span>↗</span><span style="margin-left:auto">🔖</span></div>
+      <div style="padding:0 10px 4px;font-size:12px;font-weight:700;color:#262626">3,109 likes</div>
+      <div style="padding:0 10px 6px;font-size:12px;color:#262626;line-height:1.4"><strong>${esc(igHandle)}</strong> ${esc(pText)}</div>
+      <div style="margin:0 10px 10px"><button style="width:100%;padding:8px;background:#3897f0;border:none;border-radius:4px;color:#fff;font-size:12px;font-weight:700;cursor:pointer">${esc(cta)}</button></div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  readState();
+  const texts=getTexts(), hls=getHeadlines();
+  document.getElementById('varTxt').textContent='H'+(varIdx%Math.max(1,hls.length)+1)+' · T'+(varIdx%Math.max(1,texts.length)+1);
+  const isStoryOnly=['fb-story','ig-story','ig-reels'].includes(placement);
+  let frames='';
+  const buildHtml=()=>{
+    if(placement==='fb-feed') return buildFbFeed();
+    if(placement==='fb-story') return buildStory(false);
+    if(placement==='ig-feed') return buildIgFeed();
+    if(placement==='ig-story') return buildStory(false);
+    if(placement==='ig-reels') return buildStory(true);
+    return buildFbFeed();
+  };
+  const html=buildHtml();
+  if(isStoryOnly){frames=wrapPhone(html);}
+  else{
+    if(device==='mobile'||device==='all') frames+=wrapPhone(html);
+    if(device==='tablet'||device==='all') frames+=wrapTablet(html);
+    if(device==='desktop'||device==='all') frames+=wrapDesktop(html,['ig-feed','ig-story','ig-reels'].includes(placement)?'instagram.com':'facebook.com');
+  }
+  document.getElementById('stage').innerHTML=frames;
+  document.getElementById('stage').querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{});});
+}
+
+function wrapPhone(html){return `<div class="device-wrap"><div class="device-label">📱 Mobile · 375×812</div><div class="phone-frame"><div class="phone-top-bar"><div class="phone-pill-notch"><div class="phone-cam"></div><div class="phone-speaker"></div></div></div><div class="phone-screen">${html}</div></div></div>`;}
+function wrapTablet(html){return `<div class="device-wrap"><div class="device-label">⬛ Tablet · 768×1024</div><div class="tablet-frame"><div class="tablet-bar"></div><div class="tablet-screen">${html}</div></div></div>`;}
+function wrapDesktop(html,url){return `<div class="device-wrap"><div class="device-label">🖥 Desktop · 1280×800</div><div class="desktop-frame"><div class="desktop-chrome"><div class="dc-dot dc-r"></div><div class="dc-dot dc-y"></div><div class="dc-dot dc-g"></div><div class="dc-url"><div class="dc-url-txt">🔒 ${url}</div></div></div><div class="desktop-screen">${html}</div></div></div>`;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cnt(el,id,max){const l=el.value.length;const c=document.getElementById(id);if(c){c.textContent=l+'/'+max;c.className='field-cnt'+(l>max?' over':l>max*0.8?' warn':'');}}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+buildFields(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Ads · Ad Preview Studio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.ptab{padding:6px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:transparent;color:var(--text3);font-family:var(--font-m);font-size:10px;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em;white-space:nowrap}
+.ptab.active{border-color:var(--accent);background:rgba(99,102,241,0.1);color:var(--accent2)}
+.yt-preview-page{background:#fff;font-family:Arial,Helvetica,sans-serif}
+.yt-hdr{background:#fff;border-bottom:1px solid #e5e5e5;padding:6px 12px;display:flex;align-items:center;gap:8px}
+.yt-ham{font-size:16px;color:#606060;cursor:pointer;flex-shrink:0}
+.yt-logo{display:flex;align-items:center;gap:3px;text-decoration:none;margin-right:auto}
+.yt-logo-box{width:20px;height:14px;background:#ff0000;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.yt-logo-box::after{content:'';border-left:7px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:1px}
+.yt-logo-txt{font-size:14px;font-weight:700;color:#282828}
+.yt-player{position:relative;background:#000;overflow:hidden}
+.yt-player video,.yt-player img,.yt-player .ph-vid{width:100%;display:block;object-fit:cover}
+.yt-ph-vid{aspect-ratio:16/9;background:linear-gradient(135deg,#141414,#1a1a2e,#0d0d2b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,0.3)}
+.yt-ad-overlay{position:absolute;bottom:0;left:0;right:0;background:rgba(8,8,14,0.82);padding:8px 10px;display:flex;align-items:center;gap:8px;z-index:5}
+.yt-ad-badge{background:#ffd600;color:#000;font-size:9px;font-weight:700;padding:2px 5px;border-radius:2px;letter-spacing:.04em;flex-shrink:0;font-family:monospace}
+.yt-ad-info{flex:1;min-width:0}
+.yt-ad-title{font-size:11px;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-ad-brand{font-size:9px;color:#aaa}
+.yt-skip-area{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.yt-countdown{font-size:10px;color:#aaa;font-family:monospace;white-space:nowrap}
+.yt-skip-btn{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:10px;padding:4px 9px;cursor:pointer;border-radius:2px;white-space:nowrap}
+.yt-controls{position:absolute;bottom:44px;left:0;right:0;padding:4px 8px;display:flex;align-items:center;gap:6px}
+.yt-seekbar{flex:1;height:3px;background:rgba(255,255,255,0.3);border-radius:2px}
+.yt-seek-fill{height:100%;background:#ff0000;width:18%;border-radius:2px}
+.yt-time{font-size:9px;color:rgba(255,255,255,0.88);font-family:monospace;white-space:nowrap}
+.yt-ctrl-icons{display:flex;gap:5px}
+.yt-ctrl-icon{color:rgba(255,255,255,0.8);font-size:11px;cursor:pointer}
+.yt-info{padding:8px 10px;border-bottom:1px solid #e5e5e5}
+.yt-vid-title{font-size:13px;font-weight:700;color:#0f0f0f;margin-bottom:4px;line-height:1.3}
+.yt-meta-row{display:flex;align-items:center;justify-content:space-between}
+.yt-views{font-size:11px;color:#606060}
+.yt-pills{display:flex;gap:5px}
+.yt-pill{background:#f2f2f2;border:none;border-radius:20px;padding:4px 9px;font-size:11px;color:#0f0f0f;cursor:pointer;font-weight:500}
+.yt-sug{padding:8px 10px}
+.yt-sug-hd{font-size:12px;font-weight:600;margin-bottom:6px;color:#0f0f0f}
+.yt-sug-card{display:flex;gap:7px;margin-bottom:7px;cursor:pointer}
+.yt-sug-thumb{width:100px;flex-shrink:0;aspect-ratio:16/9;border-radius:4px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:16px}
+.yt-sug-dur{position:absolute;bottom:2px;right:3px;background:rgba(0,0,0,0.8);color:#fff;font-size:9px;padding:1px 3px;border-radius:2px;font-family:monospace}
+.yt-sug-meta{flex:1}
+.yt-sug-title{font-size:12px;font-weight:500;color:#0f0f0f;line-height:1.3;margin-bottom:2px}
+.yt-sug-ch{font-size:11px;color:#606060}
+/* Shorts */
+.yt-shorts-screen{position:relative;overflow:hidden;background:#000}
+.yt-shorts-right{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;align-items:center;z-index:10}
+.yt-shorts-btn{display:flex;flex-direction:column;align-items:center;gap:2px}
+.yt-shorts-btn-icon{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+.yt-shorts-btn-count{font-size:9px;color:#fff}
+.yt-shorts-bottom{position:absolute;bottom:0;left:0;right:50px;padding:8px 10px 12px;z-index:10}
+.yt-shorts-channel{font-size:12px;font-weight:700;color:#fff;margin-bottom:3px}
+.yt-shorts-caption{font-size:11px;color:rgba(255,255,255,0.85);margin-bottom:5px;line-height:1.4}
+.yt-shorts-ad-lbl{font-size:9px;color:rgba(255,255,255,0.55);font-family:monospace;margin-bottom:5px}
+.yt-shorts-cta{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);border-radius:20px;padding:6px 12px;color:#fff;font-size:11px;font-weight:600;cursor:pointer}
+.yt-shorts-top{position:absolute;top:0;left:0;right:0;padding:6px 10px;z-index:10;display:flex;align-items:center;justify-content:space-between}
+.yt-shorts-lbl{font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:4px}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo"><div class="nav-logo-gem">✦</div>Ad Preview Studio</a>
+  <div class="nav-pages">
+    <a href="carousel.html" class="nav-page"><span class="nav-dot dot-meta"></span>Carousel</a>
+    <a href="video.html" class="nav-page"><span class="nav-dot dot-meta"></span>Video</a>
+    <a href="google.html" class="nav-page"><span class="nav-dot dot-google"></span>Google Search</a>
+    <a href="youtube.html" class="nav-page active"><span class="nav-dot dot-yt"></span>YouTube</a>
+    <a href="display.html" class="nav-page"><span class="nav-dot dot-display"></span>Display</a>
+  </div>
+  <div class="nav-right"><span class="nav-tag">YOUTUBE</span></div>
+</nav>
+
+<div class="page-layout">
+<!-- ══ LEFT ══ -->
+<div class="left-col">
+  <div class="lp-section">
+    <div class="lp-label">Brand</div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Channel / Brand</span></div><input id="brandName" value="NovaTech Store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">Website URL</span></div><input id="brandUrl" value="novatech.store" oninput="render()"></div>
+    <div class="field"><div class="field-row"><span class="field-lbl">CTA Button</span></div>
+      <select id="ctaText" onchange="render()">
+        <option>Shop Now</option><option>Learn More</option><option>Sign Up</option><option>Get Offer</option><option>Watch More</option><option>Subscribe</option><option>Download</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">Video Upload</div>
+    <div class="upload-zone" id="vidZone">
+      <input type="file" accept="video/*" onchange="handleVid(this)">
+      <div class="uz-icon">🎬</div>
+      <div class="uz-lbl">Upload Video</div>
+      <div class="uz-sub">MP4 · MOV · WEBM</div>
+      <video class="uz-preview-vid" id="vidPrev" muted loop playsinline></video>
+      <div class="uz-name" id="vidName"></div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="lp-label">Thumbnail</div>
+      <div class="upload-zone" id="thumbZone">
+        <input type="file" accept="image/*" onchange="handleThumb(this)">
+        <div class="uz-icon">🖼</div>
+        <div class="uz-lbl">Upload Thumbnail</div>
+        <div class="uz-sub">JPG · PNG</div>
+        <img class="uz-preview-img" id="thumbPrev" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-section">
+    <div class="lp-label">5 Headlines <span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">(≤30 chars)</span></div>
+    <div id="hlSec"></div>
+  </div>
+  <div class="lp-section">
+    <div class="lp-label">5 Long Headlines <span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">(≤90 chars)</span></div>
+    <div id="lhlSec"></div>
+  </div>
+  <div class="lp-section">
+    <div class="lp-label">5 Descriptions <span style="font-size:9px;color:var(--text3);font-family:var(--font-m)">(≤90 chars)</span></div>
+    <div id="descSec"></div>
+  </div>
+
+  <div class="lp-section">
+    <button class="btn-primary" onclick="render()">↻ Update Preview</button>
+  </div>
+</div>
+
+<!-- ══ RIGHT ══ -->
+<div class="right-col">
+  <div class="preview-toolbar">
+    <div class="pt-title">YouTube Ad Preview</div>
+    <span class="pt-badge byt">YOUTUBE</span>
+    <div style="display:flex;gap:4px">
+      <button class="ptab active" onclick="setPl('instream',this)">In-Stream</button>
+      <button class="ptab" onclick="setPl('shorts',this)">Shorts</button>
+    </div>
+    <div class="device-group">
+      <button class="dev-btn active" onclick="setDev('mobile',this)">📱</button>
+      <button class="dev-btn" onclick="setDev('tablet',this)">⬛</button>
+      <button class="dev-btn" onclick="setDev('desktop',this)">🖥</button>
+      <button class="dev-btn" onclick="setDev('all',this)">⊞</button>
+    </div>
+    <button class="btn-refresh" onclick="cycleVar()">⟳ Next Variation</button>
+    <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">Variation 1</span></div>
+  </div>
+  <div class="preview-stage" id="stage"></div>
+</div>
+</div>
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
+
+<script>
+let vidSrc=null,thumbSrc=null,placement='instream',device='mobile',varIdx=0;
+const headlines=['NovaTech Pro X1','Feel Every Beat','Best Sound 2025','ANC Earbuds Now','Shop NovaTech'];
+const longHeadlines=['NovaTech Earbuds Pro X1 — Crystal Clear Sound & Active Noise Cancellation','Experience Sound Like Never Before With NovaTech Wireless Earbuds','Premium ANC Earbuds With 40-Hour Battery — Free Shipping Today','The Award-Winning NovaTech Pro X1: Sound That Changes Everything','Shop NovaTech\'s Best-Selling Earbuds — 500K Happy Customers'];
+const descriptions=['Get the NovaTech Earbuds Pro X1. Active noise cancellation, 40hr battery, crystal clear sound. Shop now.','Award-winning wireless earbuds trusted by 500K+ customers. Free shipping & 30-day returns.','Upgrade your audio with NovaTech Pro X1. Premium ANC, waterproof design, studio-quality sound.','Limited time: Save 15% on NovaTech Earbuds Pro X1. Free express shipping on all orders.','NovaTech Earbuds — best-in-class ANC technology at an unbeatable price. Try risk-free.'];
+
+function buildSec(arr,defaults,secId,maxChar,label){
+  const c=document.getElementById(secId);
+  c.innerHTML=arr.map((v,i)=>`
+    <div class="field"><div class="field-row"><span class="field-lbl">${label} ${i+1}</span><span class="field-cnt" id="${secId}c${i}">0/${maxChar}</span></div>
+    <input id="${secId}${i}" value="${esc(defaults[i]||v)}" oninput="cnt(this,'${secId}c${i}',${maxChar});${label==='Headline'?'headlines':'label==="Long Headline"?longHeadlines:descriptions'}[${i}]=this.value;render()" placeholder="${label} ${i+1}…"></div>`).join('');
+  arr.forEach((_,i)=>{const el=document.getElementById(secId+i);if(el)cnt(el,secId+'c'+i,maxChar);});
+}
+
+function buildFields(){
+  document.getElementById('hlSec').innerHTML=headlines.map((v,i)=>`<div class="field"><div class="field-row"><span class="field-lbl">Headline ${i+1}</span><span class="field-cnt" id="hlc${i}">0/30</span></div><input id="hl${i}" value="${esc(v)}" oninput="cnt(this,'hlc${i}',30);headlines[${i}]=this.value;render()" placeholder="Headline ${i+1}…"></div>`).join('');
+  document.getElementById('lhlSec').innerHTML=longHeadlines.map((v,i)=>`<div class="field"><div class="field-row"><span class="field-lbl">Long Headline ${i+1}</span><span class="field-cnt" id="lhlc${i}">0/90</span></div><input id="lhl${i}" value="${esc(v)}" oninput="cnt(this,'lhlc${i}',90);longHeadlines[${i}]=this.value;render()" placeholder="Long headline ${i+1}…"></div>`).join('');
+  document.getElementById('descSec').innerHTML=descriptions.map((v,i)=>`<div class="field"><div class="field-row"><span class="field-lbl">Description ${i+1}</span><span class="field-cnt" id="descc${i}">0/90</span></div><textarea id="desc${i}" oninput="cnt(this,'descc${i}',90);descriptions[${i}]=this.value;render()" placeholder="Description ${i+1}…">${esc(v)}</textarea></div>`).join('');
+  headlines.forEach((_,i)=>{const e=document.getElementById('hl'+i);if(e)cnt(e,'hlc'+i,30);});
+  longHeadlines.forEach((_,i)=>{const e=document.getElementById('lhl'+i);if(e)cnt(e,'lhlc'+i,90);});
+  descriptions.forEach((_,i)=>{const e=document.getElementById('desc'+i);if(e)cnt(e,'descc'+i,90);});
+}
+
+function readState(){
+  headlines.forEach((_,i)=>{const e=document.getElementById('hl'+i);if(e)headlines[i]=e.value;});
+  longHeadlines.forEach((_,i)=>{const e=document.getElementById('lhl'+i);if(e)longHeadlines[i]=e.value;});
+  descriptions.forEach((_,i)=>{const e=document.getElementById('desc'+i);if(e)descriptions[i]=e.value;});
+}
+
+function handleVid(input){if(!input.files||!input.files[0])return;vidSrc=URL.createObjectURL(input.files[0]);const v=document.getElementById('vidPrev');v.src=vidSrc;v.classList.add('show');v.play();document.getElementById('vidName').textContent=input.files[0].name;document.getElementById('vidName').classList.add('show');document.getElementById('vidZone').classList.add('has-asset');render();toast('Video uploaded');}
+function handleThumb(input){if(!input.files||!input.files[0])return;thumbSrc=URL.createObjectURL(input.files[0]);const img=document.getElementById('thumbPrev');img.src=thumbSrc;img.classList.add('show');document.getElementById('thumbZone').classList.add('has-asset');render();toast('Thumbnail uploaded');}
+function cycleVar(){readState();varIdx=(varIdx+1)%5;render();toast('Variation '+(varIdx+1)+' of 5');}
+function setDev(d,btn){device=d;document.querySelectorAll('.dev-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function setPl(p,btn){placement=p;document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+
+function getMedia(aspect){
+  if(vidSrc)return`<video src="${vidSrc}" style="width:100%;aspect-ratio:${aspect};display:block;object-fit:cover" muted autoplay loop playsinline></video>`;
+  if(thumbSrc)return`<img src="${thumbSrc}" style="width:100%;aspect-ratio:${aspect};display:block;object-fit:cover">`;
+  return`<div class="yt-ph-vid" style="aspect-ratio:${aspect}"><span style="font-size:28px">🎬</span><span style="font-size:9px;letter-spacing:.08em;text-transform:uppercase">Upload video</span></div>`;
+}
+
+function buildInstream(isDesktop){
+  readState();
+  const hl=headlines[varIdx%5]||'Your Headline';
+  const lhl=longHeadlines[varIdx%5]||'Your Long Headline';
+  const desc=descriptions[varIdx%5]||'Your Description';
+  const brand=document.getElementById('brandName').value||'Brand';
+  const url=document.getElementById('brandUrl').value||'brand.com';
+  const cta=document.getElementById('ctaText').value;
+  return`<div class="yt-preview-page">
+    <div class="yt-hdr">
+      <span class="yt-ham">☰</span>
+      <div class="yt-logo"><div class="yt-logo-box"></div><span class="yt-logo-txt">YouTube</span></div>
+      ${isDesktop?`<div style="display:flex;border:1px solid #d3d3d3;border-radius:2px;overflow:hidden;flex:1;max-width:440px"><input style="flex:1;padding:4px 8px;font-size:11px;border:none;outline:none;color:#282828" value="${esc(brand)}" readonly><button style="background:#f8f8f8;border-left:1px solid #d3d3d3;padding:4px 8px;border-top:none;border-right:none;border-bottom:none;cursor:pointer;color:#606060;font-size:11px">🔍</button></div>`:'<span style="font-size:15px;color:#606060">🔍</span>'}
+      <span style="font-size:13px;color:#606060;margin-left:auto">⋯</span>
+    </div>
+    <div style="${isDesktop?'display:flex;gap:0;padding:8px 12px;background:#fff':''}">
+      <div style="${isDesktop?'flex:1;min-width:0':''}">
+        <div class="yt-player" style="position:relative">
+          ${getMedia('16/9')}
+          <div class="yt-controls">
+            <span style="color:#fff;font-size:11px">▶</span>
+            <div class="yt-seekbar"><div class="yt-seek-fill"></div></div>
+            <span class="yt-time">0:06 / 0:30</span>
+            <div class="yt-ctrl-icons"><span class="yt-ctrl-icon">🔊</span><span class="yt-ctrl-icon">⛶</span></div>
+          </div>
+          <div class="yt-ad-overlay">
+            <div class="yt-ad-badge">Ad</div>
+            <div class="yt-ad-info"><div class="yt-ad-title">${esc(lhl)}</div><div class="yt-ad-brand">${esc(url)}</div></div>
+            <div class="yt-skip-area"><div class="yt-countdown">Skip in 4s</div><div class="yt-skip-btn">Skip Ad ›</div></div>
+          </div>
+        </div>
+        <div class="yt-info">
+          <div class="yt-vid-title">Top Hidden Gems Travel Vlog 2025</div>
+          <div class="yt-meta-row">
+            <div class="yt-views">248K views · 2 days ago</div>
+            <div class="yt-pills"><button class="yt-pill">👍 14K</button><button class="yt-pill">↗ Share</button>${isDesktop?'<button class="yt-pill">⬇ Save</button>':''}</div>
+          </div>
+        </div>
+        <div class="yt-sug">
+          <div class="yt-sug-hd">Up next</div>
+          <div class="yt-sug-card"><div class="yt-sug-thumb" style="background:linear-gradient(135deg,#2d1b69,#11998e)"><div class="yt-sug-dur">8:42</div></div><div class="yt-sug-meta"><div class="yt-sug-title">Best Street Food 2025</div><div class="yt-sug-ch">TravelAsia · 1.2M views</div></div></div>
+          ${isDesktop?'<div class="yt-sug-card"><div class="yt-sug-thumb" style="background:linear-gradient(135deg,#fc4a1a,#f7b733)"><div class="yt-sug-dur">12:18</div></div><div class="yt-sug-meta"><div class="yt-sug-title">Tokyo vs Taipei</div><div class="yt-sug-ch">CityGuides · 890K views</div></div></div>':''}
+        </div>
+      </div>
+      ${isDesktop?`<div style="width:220px;flex-shrink:0;padding-left:14px">
+        <div class="yt-sug-hd" style="font-size:13px;margin-bottom:8px">Suggested</div>
+        <div class="yt-sug-card" style="flex-direction:column;gap:5px"><div class="yt-sug-thumb" style="width:100%;aspect-ratio:16/9;border-radius:5px;background:linear-gradient(135deg,#0f2027,#203a43)"><div class="yt-sug-dur">15:00</div></div><div class="yt-sug-title" style="font-size:12px">Best Travel Hacks</div><div class="yt-sug-ch" style="font-size:11px">TravelPro · 2M</div></div>
+        <div class="yt-sug-card" style="flex-direction:column;gap:5px;margin-top:8px"><div class="yt-sug-thumb" style="width:100%;aspect-ratio:16/9;border-radius:5px;background:linear-gradient(135deg,#232526,#414345)"><div class="yt-sug-dur">9:33</div></div><div class="yt-sug-title" style="font-size:12px">Budget Travel Tips</div><div class="yt-sug-ch" style="font-size:11px">Nomad Life · 1.1M</div></div>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+function buildShorts(){
+  readState();
+  const brand=document.getElementById('brandName').value||'Brand';
+  const desc=descriptions[varIdx%5]||'Your Description';
+  const cta=document.getElementById('ctaText').value;
+  const media=vidSrc?`<video src="${vidSrc}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" muted autoplay loop playsinline></video>`
+    :thumbSrc?`<img src="${thumbSrc}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+    :`<div style="position:absolute;inset:0;background:linear-gradient(135deg,#141414,#1a1a2e)"></div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,0.3)"><span style="font-size:28px">🎬</span></div>`;
+  return`<div class="yt-shorts-screen" style="aspect-ratio:9/16;width:100%">
+    ${media}
+    <div class="yt-shorts-top">
+      <div class="yt-shorts-lbl" style="color:#fff;font-weight:800;font-size:14px">Shorts</div>
+      <div style="display:flex;gap:10px;color:#fff;font-size:16px"><span>🔍</span><span>📷</span></div>
+    </div>
+    <div class="yt-shorts-right">
+      <div class="yt-shorts-btn"><div class="yt-shorts-btn-icon">♡</div><div class="yt-shorts-btn-count">8.4K</div></div>
+      <div class="yt-shorts-btn"><div class="yt-shorts-btn-icon">💬</div><div class="yt-shorts-btn-count">142</div></div>
+      <div class="yt-shorts-btn"><div class="yt-shorts-btn-icon">↗</div><div class="yt-shorts-btn-count">Share</div></div>
+      <div class="yt-shorts-btn"><div class="yt-shorts-btn-icon">⋯</div></div>
+    </div>
+    <div class="yt-shorts-bottom">
+      <div class="yt-shorts-channel">@${esc(brand.toLowerCase().replace(/\s+/g,''))}</div>
+      <div class="yt-shorts-caption">${esc(desc)}</div>
+      <div class="yt-shorts-ad-lbl">Sponsored</div>
+      <div class="yt-shorts-cta">${esc(cta)} ↗</div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  readState();
+  document.getElementById('varTxt').textContent='Variation '+(varIdx+1)+' of 5';
+  const isShorts=placement==='shorts';
+  let frames='';
+  if(isShorts){frames=wrapPhone(buildShorts());}
+  else{
+    if(device==='mobile'||device==='all') frames+=wrapPhone(buildInstream(false));
+    if(device==='tablet'||device==='all') frames+=wrapTablet(buildInstream(false));
+    if(device==='desktop'||device==='all') frames+=wrapDesktop(buildInstream(true),'youtube.com/watch?v=…');
+  }
+  document.getElementById('stage').innerHTML=frames;
+  document.getElementById('stage').querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{});});
+}
+
+function wrapPhone(html){return`<div class="device-wrap"><div class="device-label">📱 Mobile · 375×812</div><div class="phone-frame"><div class="phone-top-bar"><div class="phone-pill-notch"><div class="phone-cam"></div><div class="phone-speaker"></div></div></div><div class="phone-screen">${html}</div></div></div>`;}
+function wrapTablet(html){return`<div class="device-wrap"><div class="device-label">⬛ Tablet · 768×1024</div><div class="tablet-frame"><div class="tablet-bar"></div><div class="tablet-screen">${html}</div></div></div>`;}
+function wrapDesktop(html,url){return`<div class="device-wrap"><div class="device-label">🖥 Desktop · 1280×800</div><div class="desktop-frame"><div class="desktop-chrome"><div class="dc-dot dc-r"></div><div class="dc-dot dc-y"></div><div class="dc-dot dc-g"></div><div class="dc-url"><div class="dc-url-txt">🔒 ${url}</div></div></div><div class="desktop-screen">${html}</div></div></div>`;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cnt(el,id,max){const l=el.value.length;const c=document.getElementById(id);if(c){c.textContent=l+'/'+max;c.className='field-cnt'+(l>max?' over':l>max*0.88?' warn':'');}}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+buildFields(); render();
+</script>
+</body>
+</html>

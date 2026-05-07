@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad Preview Studio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.hub{min-height:calc(100vh - 50px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px}
+.hub-hero{text-align:center;margin-bottom:48px}
+.hub-eyebrow{font-family:var(--font-m);font-size:10px;letter-spacing:0.14em;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+.hub-title{font-family:var(--font-d);font-size:42px;font-weight:800;letter-spacing:-0.04em;color:var(--text);line-height:1.1;margin-bottom:10px}
+.hub-title span{color:var(--accent)}
+.hub-sub{font-size:14px;color:var(--text3);max-width:480px;margin:0 auto;line-height:1.7}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;width:100%;max-width:1100px}
+.hub-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;text-decoration:none;transition:all 0.25s;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.hub-card::before{content:'';position:absolute;inset:0;border-radius:var(--r-xl);opacity:0;transition:opacity 0.25s}
+.hub-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,0.4)}
+.hub-card:hover::before{opacity:1}
+.hc-meta:hover::before{background:radial-gradient(circle at 30% 30%,rgba(24,119,242,0.08) 0%,transparent 70%)}
+.hc-yt:hover::before{background:radial-gradient(circle at 30% 30%,rgba(255,0,0,0.06) 0%,transparent 70%)}
+.hc-google:hover::before{background:radial-gradient(circle at 30% 30%,rgba(66,133,244,0.08) 0%,transparent 70%)}
+.hc-display:hover::before{background:radial-gradient(circle at 30% 30%,rgba(16,185,129,0.07) 0%,transparent 70%)}
+.hc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--border)}
+.hc-meta .hc-icon{background:rgba(24,119,242,0.1);border-color:rgba(24,119,242,0.2)}
+.hc-yt .hc-icon{background:rgba(255,0,0,0.1);border-color:rgba(255,0,0,0.2)}
+.hc-google .hc-icon{background:rgba(66,133,244,0.1);border-color:rgba(66,133,244,0.2)}
+.hc-display .hc-icon{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2)}
+.hc-title{font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--text);letter-spacing:-0.02em}
+.hc-desc{font-size:12px;color:var(--text3);line-height:1.6}
+.hc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.hc-tag{font-size:9px;font-family:var(--font-m);padding:3px 7px;border-radius:20px;border:1px solid var(--border2);color:var(--text3);letter-spacing:0.04em}
+.hc-arrow{position:absolute;top:20px;right:20px;color:var(--text3);font-size:16px;transition:all 0.2s}
+.hub-card:hover .hc-arrow{color:var(--text);transform:translate(3px,-3px)}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="index.html" class="nav-logo"><div class="nav-logo-gem">✦</div>Ad Preview Studio</a>
+  <div class="nav-pages">
+    <a href="carousel.html" class="nav-page"><span class="nav-dot dot-meta"></span>Carousel</a>
+    <a href="video.html" class="nav-page"><span class="nav-dot dot-meta"></span>Video</a>
+    <a href="google.html" class="nav-page"><span class="nav-dot dot-google"></span>Google Search</a>
+    <a href="youtube.html" class="nav-page"><span class="nav-dot dot-yt"></span>YouTube</a>
+    <a href="display.html" class="nav-page"><span class="nav-dot dot-display"></span>Display</a>
+  </div>
+  <div class="nav-right"><span class="nav-tag">5 TOOLS</span></div>
+</nav>
+
+<div class="hub">
+  <div class="hub-hero">
+    <div class="hub-eyebrow">✦ Ad Creative Studio</div>
+    <div class="hub-title">Preview Every <span>Placement</span><br>Before You Publish</div>
+    <div class="hub-sub">Upload your assets, fill your ad copy, and see pixel-perfect previews across every platform and device — with variation cycling built in.</div>
+  </div>
+  <div class="hub-grid">
+    <a href="carousel.html" class="hub-card hc-meta">
+      <span class="hc-arrow">↗</span>
+      <div class="hc-icon">🎠</div>
+      <div><div class="hc-title">Carousel Ads</div><div class="hc-desc">Up to 15 cards with individual images, headlines & descriptions. Facebook & Instagram feed preview.</div></div>
+      <div class="hc-tags"><span class="hc-tag">FB FEED</span><span class="hc-tag">IG FEED</span><span class="hc-tag">15 CARDS</span><span class="hc-tag">5 COPY SETS</span></div>
+    </a>
+    <a href="video.html" class="hub-card hc-meta">
+      <span class="hc-arrow">↗</span>
+      <div class="hc-icon">🎬</div>
+      <div><div class="hc-title">Video Ads</div><div class="hc-desc">Meta & Instagram video ads with 5 headline and 5 primary text variations to cycle through.</div></div>
+      <div class="hc-tags"><span class="hc-tag">FB VIDEO</span><span class="hc-tag">IG REELS</span><span class="hc-tag">STORY</span><span class="hc-tag">5×5 COPY</span></div>
+    </a>
+    <a href="google.html" class="hub-card hc-google">
+      <span class="hc-arrow">↗</span>
+      <div class="hc-icon">🔍</div>
+      <div><div class="hc-title">Google Search Ads</div><div class="hc-desc">15 headlines (30 char) and 4 descriptions (90 char) with pinned position controls like Google Ads UI.</div></div>
+      <div class="hc-tags"><span class="hc-tag">15 HEADLINES</span><span class="hc-tag">4 DESCRIPTIONS</span><span class="hc-tag">PIN POSITIONS</span></div>
+    </a>
+    <a href="youtube.html" class="hub-card hc-yt">
+      <span class="hc-arrow">↗</span>
+      <div class="hc-icon">▶</div>
+      <div><div class="hc-title">YouTube Ads</div><div class="hc-desc">In-stream skippable & Shorts with 5 headlines, 5 long headlines, and 5 descriptions.</div></div>
+      <div class="hc-tags"><span class="hc-tag">IN-STREAM</span><span class="hc-tag">SHORTS</span><span class="hc-tag">5×5×5 COPY</span></div>
+    </a>
+    <a href="display.html" class="hub-card hc-display">
+      <span class="hc-arrow">↗</span>
+      <div class="hc-icon">🖼</div>
+      <div><div class="hc-title">Display Ads</div><div class="hc-desc">4 standard sizes with up to 15 image uploads, 5 headlines, 5 long headlines & 5 descriptions.</div></div>
+      <div class="hc-tags"><span class="hc-tag">300×250</span><span class="hc-tag">728×90</span><span class="hc-tag">160×600</span><span class="hc-tag">320×50</span></div>
+    </a>
+  </div>
+</div>
+</body>
+</html>

@@ -145,12 +145,13 @@
     </div>
     <button class="btn-refresh" onclick="cycleVar()">⟳ Next Variation</button>
     <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">Variation 1</span></div>
+    <button class="btn-pdf" id="pdfBtn" onclick="downloadPDF()"><span class="pdf-icon">↓</span> Download PDF</button>
   </div>
   <div class="preview-stage" id="stage"></div>
 </div>
 </div>
 <div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
-
+<script src="pdf-export.js"></script>
 <script>
 let vidSrc=null,thumbSrc=null,placement='instream',device='mobile',varIdx=0;
 const headlines=['NovaTech Pro X1','Feel Every Beat','Best Sound 2025','ANC Earbuds Now','Shop NovaTech'];
@@ -298,6 +299,37 @@ let toastT;
 function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
 
 buildFields(); render();
+
+function downloadPDF(){
+  readState();
+  const brand=document.getElementById('brandName').value||'Brand';
+  const url=document.getElementById('brandUrl').value||'brand.com';
+  const cta=document.getElementById('ctaText').value;
+  const placementLabel=placement==='shorts'?'YouTube Shorts':'In-Stream Skippable';
+  const copyLines=[
+    ...headlines.filter(h=>h.trim()).map((h,i)=>`Headline ${i+1}: ${h}`),
+    '',
+    ...longHeadlines.filter(h=>h.trim()).map((h,i)=>`Long Headline ${i+1}: ${h}`),
+    '',
+    ...descriptions.filter(d=>d.trim()).map((d,i)=>`Description ${i+1}: ${d}`),
+  ];
+  AdPDF.export({
+    stageId:'stage',
+    pageTitle:`YouTube Ad — ${placementLabel}`,
+    badgeText:'YOUTUBE',
+    brandName:brand,
+    copyLines,
+    specs:[
+      {label:'Placement',value:placementLabel},
+      {label:'Skip After',value:placement==='shorts'?'N/A':'5 seconds'},
+      {label:'Ratio',value:placement==='shorts'?'9:16':'16:9'},
+      {label:'CTA',value:cta},
+      {label:'URL',value:url},
+      {label:'Max Duration',value:placement==='shorts'?'60s':'Unlimited'},
+    ],
+    filename:`youtube-ad-${placement}-${new Date().toISOString().slice(0,10)}.pdf`,
+  });
+}
 </script>
 </body>
 </html>

@@ -69,6 +69,10 @@
     <div class="lp-label">5 Headlines</div>
     <div id="hlSection"></div>
   </div>
+  <div class="lp-section">
+    <div class="lp-label">5 Descriptions</div>
+    <div id="descSection"></div>
+  </div>
 
   <div class="lp-section">
     <button class="btn-primary" onclick="render()">↻ Update Preview</button>
@@ -95,30 +99,67 @@
     </div>
     <button class="btn-refresh" onclick="cycleVar()">⟳ Next Variation</button>
     <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">H1 · T1</span></div>
+    <button class="btn-pdf" id="pdfBtn" onclick="downloadPDF()"><span class="pdf-icon">↓</span> Download PDF</button>
   </div>
   <div class="preview-stage" id="stage"></div>
 </div>
 </div>
 <div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
+<script src="pdf-export.js"></script>
+<script>
+function downloadPDF(){
+  readState();
+  const texts=getTexts(),hls=getHeadlines(),descs=getDescs();
+  const brand=document.getElementById('brandName').value||'Brand';
+  const url=document.getElementById('brandUrl').value||'brand.com';
+  const cta=document.getElementById('ctaText').value;
+  const placementNames={'fb-feed':'FB Feed','fb-story':'FB Story','ig-feed':'IG Feed','ig-story':'IG Story','ig-reels':'IG Reels'};
+  const placementLabel=placementNames[placement]||placement;
+  const isIG=['ig-feed','ig-story','ig-reels'].includes(placement);
+  const copyLines=[...hls.filter(h=>h.trim()).map((h,i)=>`Headline ${i+1}: ${h}`),'',
+    ...texts.filter(t=>t.trim()).map((t,i)=>`Primary Text ${i+1}: ${t}`),'',
+    ...descs.filter(d=>d.trim()).map((d,i)=>`Description ${i+1}: ${d}`)];
+  AdPDF.export({
+    stageId:'stage',
+    pageTitle:`Video Ad — ${placementLabel}`,
+    badgeText:isIG?'INSTAGRAM':'META',
+    brandName:brand,
+    copyLines,
+    specs:[
+      {label:'Placement',value:placementLabel},
+      {label:'Format',value:['ig-reels','ig-story','fb-story'].includes(placement)?'9:16':'16:9'},
+      {label:'CTA',value:cta},
+      {label:'URL',value:url},
+      {label:'Max Duration',value:'60s (Feed) / 15s (Story)'},
+      {label:'Max File Size',value:'4GB'},
+    ],
+    filename:`video-ad-${placement}-${new Date().toISOString().slice(0,10)}.pdf`,
+  });
+}
+</script>
 
 <script>
 let vidSrc=null, thumbSrc=null;
 let placement='fb-feed', device='mobile', varIdx=0;
 const primaryTexts=['Discover our latest collection — crafted for the modern you. ✨','Shop the future of tech. Sleek designs, unbeatable prices. 🚀','Premium quality meets everyday affordability.','Limited time offer — don\'t miss out!',''];
 const headlines=['NovaTech Earbuds Pro X1','Feel Every Beat — New ANC Earbuds','Premium Sound, Unbeatable Price','Shop NovaTech Today — Free Shipping',''];
+const descriptions=['Get the NovaTech Earbuds Pro X1 with ANC, 40hr battery & crystal clear sound. Shop now.','Award-winning wireless earbuds. Free shipping & 30-day returns included.','Premium ANC earbuds with waterproof design and studio-quality sound.','Limited time: Save 15% on NovaTech Earbuds. Free express shipping on all orders.','Best-in-class ANC at an unbeatable price. Try risk-free today.'];
 const STORY_ONLY=['fb-story','ig-story','ig-reels'];
 
 function buildFields(){
-  let ptHtml='', hlHtml='';
+  let ptHtml='', hlHtml='', descHtml='';
   for(let i=0;i<5;i++){
     ptHtml+=`<div class="field"><div class="field-row"><span class="field-lbl">Text ${i+1}</span><span class="field-cnt" id="pc${i}">0/125</span></div><textarea id="pt${i}" oninput="cnt(this,'pc${i}',125)" placeholder="Primary text…">${esc(primaryTexts[i])}</textarea></div>`;
     hlHtml+=`<div class="field"><div class="field-row"><span class="field-lbl">Headline ${i+1}</span><span class="field-cnt" id="hc${i}">0/40</span></div><input id="hl${i}" value="${esc(headlines[i])}" oninput="cnt(this,'hc${i}',40)" placeholder="Headline…"></div>`;
+    descHtml+=`<div class="field"><div class="field-row"><span class="field-lbl">Description ${i+1}</span><span class="field-cnt" id="dc${i}">0/90</span></div><textarea id="desc${i}" oninput="cnt(this,'dc${i}',90)" placeholder="Description…">${esc(descriptions[i])}</textarea></div>`;
   }
   document.getElementById('ptSection').innerHTML=ptHtml;
   document.getElementById('hlSection').innerHTML=hlHtml;
+  document.getElementById('descSection').innerHTML=descHtml;
   for(let i=0;i<5;i++){
     const pe=document.getElementById('pt'+i); if(pe) cnt(pe,'pc'+i,125);
     const he=document.getElementById('hl'+i); if(he) cnt(he,'hc'+i,40);
+    const de=document.getElementById('desc'+i); if(de) cnt(de,'dc'+i,90);
   }
 }
 
@@ -140,8 +181,15 @@ function handleThumb(input){
 
 function getTexts(){return primaryTexts.filter(t=>t.trim());}
 function getHeadlines(){return headlines.filter(h=>h.trim());}
-function readState(){for(let i=0;i<5;i++){const p=document.getElementById('pt'+i);if(p)primaryTexts[i]=p.value;const h=document.getElementById('hl'+i);if(h)headlines[i]=h.value;}}
-function cycleVar(){readState();const tl=getTexts().length,hl=getHeadlines().length;varIdx=(varIdx+1)%Math.max(1,tl,hl);render();toast('Variation '+(varIdx+1));}
+function getDescs(){return descriptions.filter(d=>d.trim());}
+function readState(){
+  for(let i=0;i<5;i++){
+    const p=document.getElementById('pt'+i);if(p)primaryTexts[i]=p.value;
+    const h=document.getElementById('hl'+i);if(h)headlines[i]=h.value;
+    const d=document.getElementById('desc'+i);if(d)descriptions[i]=d.value;
+  }
+}
+function cycleVar(){readState();const tl=getTexts().length,hl=getHeadlines().length,dl=getDescs().length;varIdx=(varIdx+1)%Math.max(1,tl,hl,dl);render();toast('Variation '+(varIdx+1));}
 function setDev(d,btn){device=d;document.querySelectorAll('.dev-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
 function setPlacement(p,btn){placement=p;document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
 
@@ -153,9 +201,10 @@ function mediaContent(aspect){
 
 function buildFbFeed(){
   readState();
-  const texts=getTexts(), hls=getHeadlines();
+  const texts=getTexts(), hls=getHeadlines(), descs=getDescs();
   const pText=texts[varIdx%Math.max(1,texts.length)]||'Add primary text';
   const headline=hls[varIdx%Math.max(1,hls.length)]||'Headline';
+  const desc=descs[varIdx%Math.max(1,descs.length)]||'';
   const brand=document.getElementById('brandName').value||'Brand';
   const url=document.getElementById('brandUrl').value||'brand.com';
   const cta=document.getElementById('ctaText').value;
@@ -173,7 +222,7 @@ function buildFbFeed(){
         <div style="position:absolute;bottom:6px;right:8px;background:rgba(0,0,0,0.65);color:#fff;font-size:9px;padding:2px 5px;border-radius:2px;font-family:monospace">0:30</div>
         <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,0.3)"><div style="height:100%;width:22%;background:#1877f2"></div></div>
       </div>
-      <div class="fb-footer-bar"><div class="fb-footer-meta"><div class="fb-footer-title">${esc(headline)}</div><div class="fb-footer-sub">${esc(url)}</div></div><button class="fb-cta-btn" style="background:#1877f2;color:#fff">${esc(cta)}</button></div>
+      <div class="fb-footer-bar"><div class="fb-footer-meta"><div class="fb-footer-title">${esc(headline)}</div><div class="fb-footer-sub">${esc(desc||url)}</div></div><button class="fb-cta-btn" style="background:#1877f2;color:#fff">${esc(cta)}</button></div>
       <div class="fb-react-row"><div class="fb-react">👍 Like</div><div class="fb-react">💬 Comment</div><div class="fb-react">↗ Share</div></div>
     </div>
   </div>`;

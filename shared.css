@@ -187,6 +187,13 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .ph-icon{font-size:22px;color:rgba(255,255,255,0.3)}
 .ph-txt{font-size:9px;color:rgba(255,255,255,0.25);font-family:var(--font-m);letter-spacing:0.08em}
 
+/* ── PDF BUTTON ── */
+.btn-pdf{padding:7px 14px;background:linear-gradient(135deg,rgba(99,102,241,0.18),rgba(129,140,248,0.12));border:1px solid rgba(99,102,241,0.4);border-radius:var(--r-sm);color:var(--accent2);font-family:var(--font-m);font-size:10px;cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+.btn-pdf:hover{background:linear-gradient(135deg,rgba(99,102,241,0.28),rgba(129,140,248,0.2));border-color:rgba(99,102,241,0.65);box-shadow:0 0 16px rgba(99,102,241,0.2);transform:translateY(-1px)}
+.btn-pdf:active{transform:translateY(0)}
+.btn-pdf:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.btn-pdf .pdf-icon{font-size:12px}
+
 /* ── SCROLLBAR ── */
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}

@@ -151,12 +151,13 @@
     </div>
     <button class="btn-refresh" onclick="cycleVar()">⟳ Next Variation</button>
     <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">Variation 1 · Image 1</span></div>
+    <button class="btn-pdf" id="pdfBtn" onclick="downloadPDF()"><span class="pdf-icon">↓</span> Download PDF</button>
   </div>
   <div class="preview-stage" id="stage" style="flex-wrap:wrap;align-items:flex-start;gap:24px;padding:24px"></div>
 </div>
 </div>
 <div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
-
+<script src="pdf-export.js"></script>
 <script>
 const MAX_IMGS=15;
 const imgSrcs=new Array(MAX_IMGS).fill(null);
@@ -245,6 +246,38 @@ let toastT;
 function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
 
 buildImgGrid(); buildCopyFields(); render();
+
+function downloadPDF(){
+  readState();
+  const brand=document.getElementById('brandName').value||'Brand';
+  const url=document.getElementById('brandUrl').value||'brand.com';
+  const cta=document.getElementById('ctaText').value;
+  const ai=getActiveImgs();
+  const sizeNames={'all':'All Sizes','300':'300×250','728':'728×90','160':'160×600','320':'320×50'};
+  const copyLines=[
+    ...headlines.filter(h=>h.trim()).map((h,i)=>`Headline ${i+1}: ${h}`),
+    '',
+    ...longHeadlines.filter(h=>h.trim()).map((h,i)=>`Long Headline ${i+1}: ${h}`),
+    '',
+    ...descriptions.filter(d=>d.trim()).map((d,i)=>`Description ${i+1}: ${d}`),
+  ];
+  AdPDF.export({
+    stageId:'stage',
+    pageTitle:`Display Ad — ${sizeNames[sizeFilter]||sizeFilter}`,
+    badgeText:'DISPLAY',
+    brandName:brand,
+    copyLines,
+    specs:[
+      {label:'Sizes',value:sizeNames[sizeFilter]||sizeFilter},
+      {label:'Images uploaded',value:String(ai.length)},
+      {label:'CTA',value:cta},
+      {label:'URL',value:url},
+      {label:'Format',value:'Static Image'},
+      {label:'Variation',value:`${varIdx+1} of 5`},
+    ],
+    filename:`display-ad-${sizeFilter}-${new Date().toISOString().slice(0,10)}.pdf`,
+  });
+}
 </script>
 </body>
 </html>

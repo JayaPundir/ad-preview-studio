@@ -88,18 +88,20 @@
     </div>
     <button class="btn-refresh" onclick="cycleVariation()">⟳ Cycle Variation</button>
     <div class="var-indicator" id="varInd"><div class="var-dot"></div><span id="varTxt">Text 1 · Card 1</span></div>
+    <button class="btn-pdf" id="pdfBtn" onclick="downloadPDF()"><span class="pdf-icon">↓</span> Download PDF</button>
   </div>
   <div class="preview-stage" id="stage"></div>
 </div>
 </div>
 
 <div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toastMsg">Updated</span></div>
+<script src="pdf-export.js"></script>
 
 <script>
 const MAX_CARDS=15;
 let cardCount=3, platform='fb', device='mobile', varIdx=0;
 const cardData=[];
-for(let i=0;i<MAX_CARDS;i++) cardData.push({img:null,headline:'',desc:'',price:''});
+for(let i=0;i<MAX_CARDS;i++) cardData.push({img:null,headline:'',desc:''});
 let primaryTexts=['Discover our latest collection — crafted for the modern you. ✨','Shop the future of tech. Sleek designs, unbeatable prices. 🚀','Premium quality meets everyday affordability. Explore now →','',''];
 
 // ── CARD LIST UI ──
@@ -127,7 +129,6 @@ function buildCardList(){
       </div>
       <div class="field" style="margin-top:8px"><div class="field-row"><span class="field-lbl">Headline</span><span class="field-cnt" id="ch${i}">0/40</span></div><input id="chl${i}" value="${esc(d.headline)}" oninput="cnt(this,'ch${i}',40);cardData[${i}].headline=this.value;render()" placeholder="Card headline…"></div>
       <div class="field"><div class="field-row"><span class="field-lbl">Description</span><span class="field-cnt" id="cd${i}">0/20</span></div><input id="cdc${i}" value="${esc(d.desc)}" oninput="cnt(this,'cd${i}',20);cardData[${i}].desc=this.value;render()" placeholder="Short description…"></div>
-      <div class="field"><div class="field-row"><span class="field-lbl">Price / Label</span></div><input id="cpr${i}" value="${esc(d.price)}" oninput="cardData[${i}].price=this.value;render()" placeholder="e.g. $89.99"></div>
     </div>`;
     list.appendChild(el);
     // init char counts
@@ -189,7 +190,7 @@ function buildFbCarousel(isDesktop){
       <div class="car-card-footer">
         <div class="car-card-meta">
           <div class="car-card-title">${esc(d.headline||'Card '+(i+1)+' Headline')}</div>
-          <div class="car-card-desc">${esc(d.price||brandUrl)}</div>
+          <div class="car-card-desc">${esc(d.desc||brandUrl)}</div>
         </div>
         <button class="fb-cta-btn" style="background:#1877f2;color:#fff">${esc(cta)}</button>
       </div>
@@ -336,14 +337,40 @@ function cnt(el,id,max){const l=el.value.length;const c=document.getElementById(
 let toastT;
 function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
 
+function downloadPDF(){
+  readState();
+  const texts=getActiveTexts().filter(t=>t.trim());
+  const brand=document.getElementById('brandName').value||'Brand';
+  const url=document.getElementById('brandUrl').value||'brand.com';
+  const cta=document.getElementById('ctaText').value;
+  const platLabel=platform==='ig'?'Instagram Feed':'Facebook Feed';
+  AdPDF.export({
+    stageId:'stage',
+    pageTitle:`Carousel Ad — ${platLabel}`,
+    badgeText: platform==='ig'?'INSTAGRAM':'META',
+    brandName: brand,
+    copyLines: texts,
+    specs:[
+      {label:'Cards',value:String(cardCount)},
+      {label:'Platform',value:platLabel},
+      {label:'Image',value:'1080×1080'},
+      {label:'Headline',value:'≤40 chars'},
+      {label:'Description',value:'≤20 chars'},
+      {label:'CTA',value:cta},
+      {label:'URL',value:url},
+      {label:'Max Cards',value:'10'},
+    ],
+    filename:`carousel-ad-${platform}-${new Date().toISOString().slice(0,10)}.pdf`,
+  });
+}
+
 // init
 buildCardList();
 // seed default headlines
 const defaults=['Wireless Earbuds Pro X1','Smart Watch Series 4','Laptop Sleeve Ultra Slim','USB-C Hub 7-in-1','Portable Charger 20K'];
 const descDefaults=['Free Shipping','Best Seller','New Arrival','Top Rated','Limited Offer'];
-const priceDefaults=['$89.99','$199.99','$34.99','$49.99','$39.99'];
 for(let i=0;i<Math.min(3,MAX_CARDS);i++){
-  cardData[i].headline=defaults[i]||''; cardData[i].desc=descDefaults[i]||''; cardData[i].price=priceDefaults[i]||'';
+  cardData[i].headline=defaults[i]||''; cardData[i].desc=descDefaults[i]||'';
 }
 buildCardList();
 // init char counts for primary texts
